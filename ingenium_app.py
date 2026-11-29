@@ -2079,17 +2079,83 @@ def _lite_start(prior_bad):
     _lite_mark(False)
 
 
+_links_819 = {"last": 0.0}
+
+
 def _open_url(url):
-    """6.9.1: an https address, opened in the computer's own browser (GitHub's sign-in page, a build on GitHub)."""
+    """6.9.1: an https address, opened in the computer's own browser (GitHub's sign-in page, a build on GitHub).
+    8.19 (app_links_819.py): every link of the page to another site comes here, so an http address is taken too; nothing else is
+    ever opened (no file, no javascript:, no address with a space, a quote or a bracket in it)."""
     import webbrowser
     u = str(url or "").strip()
-    bad = any(ch in u for ch in " \t\r\n<>\"'")
-    if bad or not u.lower().startswith("https://") or len(u) < 9:
-        return {"ok": False, "error": "only an https address can be opened"}
+    bad = any(ch in u for ch in " \t\r\n<>\"'\\") or len(u) > 8192
+    low = u.lower()
+    if bad or not (low.startswith("https://") or low.startswith("http://")) or len(u) < 10:
+        return {"ok": False, "error": "only an http or https address can be opened"}
     try:
-        return {"ok": bool(webbrowser.open(u))}
+        if webbrowser.open(u):
+            return {"ok": True}
     except Exception as e:
-        return {"ok": False, "error": str(e)}
+        log_problem("open_url: the browser", sys.exc_info())
+        if sys.platform != "darwin":
+            return {"ok": False, "error": str(e)}
+    if sys.platform == "darwin":
+        # 8.19: the Mac's own way of opening an address, should the browser module find no browser in a frozen app
+        try:
+            from AppKit import NSWorkspace
+            from Foundation import NSURL
+            nu = NSURL.URLWithString_(u)
+            if nu is not None and NSWorkspace.sharedWorkspace().openURL_(nu):
+                return {"ok": True}
+        except Exception:
+            log_problem("open_url: the Mac's own way", sys.exc_info())
+    return {"ok": False, "error": "no browser opened it"}
+
+
+def _guard_new_windows_819():
+    """8.19 (app_links_819.py): on a Mac, a new window the app's own page asks for by script (another site's address) opens in the
+    computer's browser, as a link pressed by hand does; pywebview 6.2.1 drops it without a word. Only from the main frame of the app's
+    own address, only an http(s) address, never more than one in half a second."""
+    if sys.platform != "darwin":
+        return
+    try:
+        import objc
+        import WebKit
+        from webview.platforms import cocoa as _pc
+        base = _pc.BrowserView.BrowserDelegate
+        if getattr(base, "_ing_links_819", False):
+            return
+        pressed = getattr(WebKit, "WKNavigationTypeLinkActivated", 0)
+
+        class IngeniumLinksBrowserDelegate(base):
+            def webView_createWebViewWithConfiguration_forNavigationAction_windowFeatures_(self, webview, config, action, features):
+                try:
+                    if action.navigationType() != pressed:
+                        u = str(action.request().URL().absoluteString() or "")
+                        frame = action.sourceFrame()
+                        main = frame is not None and bool(frame.isMainFrame())
+                        host = ""
+                        try:
+                            org = frame.securityOrigin() if frame is not None else None
+                            host = str(org.host() or "") if org is not None else ""
+                        except Exception:
+                            host = ""
+                        now = time.time()
+                        if (main and host in ("127.0.0.1", "localhost") and u.lower().startswith(("http://", "https://"))
+                                and now - _links_819["last"] > 0.5):
+                            _links_819["last"] = now
+                            _open_url(u)
+                        return None
+                except Exception:
+                    log_problem("a new window asked for by the page", sys.exc_info())
+                    return None
+                return objc.super(IngeniumLinksBrowserDelegate, self).webView_createWebViewWithConfiguration_forNavigationAction_windowFeatures_(
+                    webview, config, action, features)
+
+        IngeniumLinksBrowserDelegate._ing_links_819 = True
+        _pc.BrowserView.BrowserDelegate = IngeniumLinksBrowserDelegate
+    except Exception:
+        log_problem("the page's new windows could not be given to the browser", sys.exc_info())
 
 
 # 6.9.2 (app_rag_692.py): the folder search reads folders through these (rag/DESIGN.md section 6). The person chooses a folder with
@@ -10990,25 +11056,56 @@ def _quick_page(html_path):
         return None, {}
 
 
-def _ingenium_holds_port(port):
-    """True when an Ingenium answers at 127.0.0.1:port (its page, or its guard's refusal, both name it). Anything else, or no
-    answer within a second and a half, is False."""
+def _port_819_holder(port):
+    """8.19 (app_port_819.py): the name of the app whose page answers at 127.0.0.1:port, read from its own
+    <meta name="application-name">, or "" when nothing of the family answers there within a second and a half. The page is asked for
+    by its own file name first (each of the family serves its page by its name), then the address's root."""
+    import http.client
+    page = "ingenium.html"
     try:
-        import http.client
-        c = http.client.HTTPConnection("127.0.0.1", port, timeout=1.5)
-        c.request("GET", "/", headers={"Host": "127.0.0.1:%d" % port})
-        r = c.getresponse()
-        body = r.read(200000)
-        c.close()
-        return b"Ingenium" in body or b"INGENIUM" in body
+        page = os.path.basename(find_app_html() or "") or page
     except Exception:
-        return False
+        pass
+    for path in ("/" + page, "/"):
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=1.5)
+            c.request("GET", path, headers={"Host": "127.0.0.1:%d" % port})
+            r = c.getresponse()
+            body = r.read(400000)
+            c.close()
+        except Exception:
+            return ""
+        m = re.search(rb'<meta name="application-name" content="([^"<>]{1,60})">', body)
+        if m:
+            try:
+                return m.group(1).decode("utf-8", "replace").strip()
+            except Exception:
+                return ""
+    return ""
+
+
+def _ingenium_holds_port(port):
+    """True when this very app (its own name, from app.json) answers at 127.0.0.1:port. 8.19: read from the page's own name, never
+    from a word inside it (Phaistos's page, made from Ingenium's, holds the word "Ingenium" in its code)."""
+    return _port_819_holder(port) == APP_NAME
 
 
 def _another_copy_holds_the_work(port):
     """Her work lives at port 17953: when another Ingenium holds it, this copy would open on an empty store at another address.
     It says so and ends instead."""
-    if port != 17953 or not _ingenium_holds_port(port):
+    if port != 17953:
+        return
+    who = _port_819_holder(port)
+    if who and who != APP_NAME:
+        # 8.19 (app_port_819.py): another app of the family holds this app's address
+        log_problem("start: %s holds 127.0.0.1:17953 (her work's address); this copy ends rather than open empty" % who)
+        tell_user(
+            "%s is open and is using %s's address on this computer.\n\n"
+            "Your models, conversations and settings stay with %s at that address, so %s would open without them. "
+            "Quit %s (in its menu bar, %s, then Quit %s; or right-click its icon in the Dock and choose Quit), then open %s again."
+            % (who, APP_NAME, APP_NAME, APP_NAME, who, who, who, APP_NAME))
+        os._exit(0)
+    if who != APP_NAME:
         return
     log_problem("start: another Ingenium holds 127.0.0.1:17953 (her work's address); this copy ends rather than open empty")
     tell_user(
@@ -16200,7 +16297,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "8.18"  # ING-SELF-RELEASE
+_SELF_RELEASE = "8.19"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
@@ -18475,6 +18572,7 @@ def main():
             # would keep the app from opening at all. The right-press monitor
             # installs from its own thread instead.
             _guard_bridge_frames()  # 6.7 (app_frames_67.py)
+            _guard_new_windows_819()  # 8.19 (app_links_819.py)
             webview.start(**kwargs)
             _started = True
             _quit_797("the window's run ended")  # 7.97 (app_quit_models_797.py): stop what Ingenium started, then end at once
