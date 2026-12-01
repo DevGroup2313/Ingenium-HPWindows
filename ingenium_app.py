@@ -1865,6 +1865,63 @@ class _LiteWindows:
 
     _LITE_APPS = {"tabula": "Tabula", "abacus": "Abacus", "slides": "Imago", "scriba": "Scriba", "fontes": "Fontes"}
 
+    # ---- 8.22 (app_tabs_822.py): the browser's tabs, each site in a web view of its own inside the main window (ing_tabs.py)
+    _tabs_822 = None
+
+    def _tabs(self):
+        if _LiteWindows._tabs_822 is None:
+            import ing_tabs
+            import webview
+            ing_tabs.setup(APP_NAME, int(_PAGE.get("port") or 0), log=log_problem, data_dir=storage_dir(), open_url=_open_url)
+            _LiteWindows._tabs_822 = ing_tabs.TabHost(webview.windows[0], 1)
+        return _LiteWindows._tabs_822
+
+    def tabs_hello(self):
+        try:
+            return self._tabs().hello()
+        except Exception:
+            log_problem("tabs: the browser could not start; links open in the computer's browser", sys.exc_info())
+            return {"ok": False}
+
+    def tabs_open(self, url, active=True, private=False):
+        return self._tabs().open(str(url or ""), bool(active), True if private else None)
+
+    def tabs_close(self, tid, next_active=0):
+        return self._tabs().close(int(tid or 0), int(next_active or 0))
+
+    def tabs_show(self, tid):
+        return self._tabs().show(int(tid or 0))
+
+    def tabs_go(self, tid, what):
+        return self._tabs().go(int(tid or 0), str(what or ""))
+
+    def tabs_load(self, tid, url):
+        return self._tabs().load(int(tid or 0), str(url or ""))
+
+    def tabs_layout(self, rect):
+        return self._tabs().layout(rect if isinstance(rect, dict) else {})
+
+    def tabs_lower(self, on):
+        return self._tabs().lower(bool(on))
+
+    def tabs_theme(self, o):
+        return self._tabs().set_theme(o if isinstance(o, dict) else {})
+
+    def tabs_clear(self, o):
+        return self._tabs().clear(o if isinstance(o, dict) else {})
+
+    def tabs_find(self, tid, text="", back=False):
+        return self._tabs().find(tid, text, back)
+
+    def tabs_print(self, tid):
+        return self._tabs().print_page(tid)
+
+    def tabs_zoom(self, tid, how):
+        return self._tabs().zoom_page(tid, str(how or ""))
+
+    def tabs_solid(self, o):
+        return self._tabs().set_solid(o if isinstance(o, dict) else {})
+
     def open_lite(self, payload):
         try:
             p = json.loads(payload) if isinstance(payload, str) else dict(payload or {})
@@ -16297,7 +16354,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "8.21"  # ING-SELF-RELEASE
+_SELF_RELEASE = "8.22"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
