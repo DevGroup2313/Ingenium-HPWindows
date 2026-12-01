@@ -12,6 +12,9 @@ APP_PORT = 0
 WINDOW_TITLE = "Ingenium"
 APP_NAME = "Ingenium"
 _HOOKS = {"log": None, "data": None, "open": None}
+# 8.23: on a Mac the sites' views lie over the app's page, as on Windows, and the page rests them under a still picture beneath its sheets.
+# The app's page clear over them (Clavis's floating page) left them unseen under Ingenium's and Phaistos's own grounds in 8.22.
+CLEAR_PAGE = False
 
 
 def setup(name, port, log=None, data_dir=None, open_url=None):
@@ -1538,7 +1541,7 @@ class _MacTabs:
         self._keys()
         # build 148: the app's page clear over the tabs, so the side buttons, the notes and the sheets stand on the live page
         try:
-            if _mac_clear_page(page.__class__):
+            if CLEAR_PAGE and _mac_clear_page(page.__class__):
                 done = False
                 for key, val in (("drawsBackground", False), ("drawsTransparentBackground", True)):
                     try:

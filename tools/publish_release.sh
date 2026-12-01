@@ -46,6 +46,7 @@ for gone in ${OBSOLETE:-}; do
   if gh release delete-asset "$TAG" "$gone" -y > /dev/null 2>&1; then echo "* Removed the retired file $gone" >> "$GITHUB_STEP_SUMMARY"; fi
 done
 THIS_RUN=""
+KEPT=""
 while [ $# -gt 0 ]; do
   FILE="$1"; NAME="$2"; shift 2
   if [ "$(basename "$FILE")" != "$NAME" ]; then cp "$FILE" "${RUNNER_TEMP:-/tmp}/$NAME"; FILE="${RUNNER_TEMP:-/tmp}/$NAME"; fi
@@ -55,6 +56,7 @@ while [ $# -gt 0 ]; do
     echo "upload attempt $i failed; trying again"; sleep $((i * 20))
   done
   [ "$ok" = 1 ] || { echo "::error::$NAME could not be uploaded"; exit 1; }
+  KEPT="$KEPT$FILE"$'\n'
   THIS_RUN="$THIS_RUN$NAME"$'\n'
   case "$NAME" in *-Setup.exe) SETUP_MB=$(( ($(wc -c < "$FILE") + 524288) / 1048576 )) ;; esac
   URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${NAME}"
@@ -97,3 +99,25 @@ for i in 1 2 3 4; do
   echo "the release notes could not be written (attempt $i); trying again"; sleep $((i * 15))
 done
 [ "$ok" = 1 ] || echo "::warning::The files are published, but the release notes could not be updated (GitHub did not answer). The next build writes them."
+
+# 1 December 2026: each build is also kept under its own version. The one release "(latest build)" was the only one, and every build
+# replaced its files, so an older build could no longer be had: installing "3.11" or "8.21" again gave the newest build. Now each version
+# has a release of its own (tagged v<version>, such as v3.13), its files kept; it is never marked the latest, so the links to the latest
+# build stay as they are.
+VFULL="${INGENIUM_VERSION:-${INGENIUM_BUILD:-}}"
+if [ -n "$VFULL" ] && [ -n "${KEPT:-}" ]; then
+  VER="$(printf '%s' "$VFULL" | cut -d. -f1-2)"
+  VTAG="v$VER"
+  if ! gh release view "$VTAG" > /dev/null 2>&1; then
+    gh release create "$VTAG" --target "$GITHUB_SHA" --title "$APP $VER for $PLATFORM" --latest=false \
+      --notes "$APP $VER for $PLATFORM, built from \`${GITHUB_SHA:0:7}\`. These files stay here: install them to have $VER again. The newest build is always under \"$APP for $PLATFORM (latest build)\"." \
+      || { sleep 10; gh release view "$VTAG" > /dev/null 2>&1; } || echo "::warning::the release $VTAG could not be made"
+  fi
+  if gh release view "$VTAG" > /dev/null 2>&1; then
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      for i in 1 2 3; do gh release upload "$VTAG" "$f" --clobber && break; echo "upload to $VTAG, attempt $i failed"; sleep $((i * 15)); done
+    done <<< "$KEPT"
+    echo "* Kept as version $VER: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$VTAG" >> "$GITHUB_STEP_SUMMARY"
+  fi
+fi
