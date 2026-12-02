@@ -1,8 +1,8 @@
 Ingenium
-Version: 8.26 (2 December 2026)
+Version: 8.27 (2 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below is the app itself. The Windows apps built from this repository carry it with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  7eb0998ece497e93ee3c1e5f6bd948d272946116dbb72904f7351355cead2325  ingenium.html (100477648 bytes)
+  d9a1b4912473ad6ff57fc021b4c564bf504bf0a814e8ba7dcc33d93aa6d972b6  ingenium.html (100481923 bytes)
