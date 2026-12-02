@@ -14,7 +14,12 @@ APP_NAME = "Ingenium"
 _HOOKS = {"log": None, "data": None, "open": None}
 # 8.23: on a Mac the sites' views lie over the app's page, as on Windows, and the page rests them under a still picture beneath its sheets.
 # The app's page clear over them (Clavis's floating page) left them unseen under Ingenium's and Phaistos's own grounds in 8.22.
-CLEAR_PAGE = False
+# 8.29 (Phaistos 3.21): clear again. Her words (2 December 2026): "I want the side buttons to actually float on top of the webpages", and
+# of the notes: "they still everything going on on the website and disrupts the website from running ... fix the issue at the root". With
+# the sites over the page, every note and side key set the site aside under its still picture (the site stopped) or kept a column of its
+# own. The page's grounds are now made clear over the site (r428.js: ground(), and rig/t_829_live.js proves no pixel of the page is drawn
+# there), so the page floats over the live site as Clavis's does; Windows cuts the app's parts out of the site's window (_WinTabs.cut).
+CLEAR_PAGE = True
 
 
 def setup(name, port, log=None, data_dir=None, open_url=None):
@@ -801,18 +806,22 @@ class TabHost:
         return None
 
     def set_solid(self, o):
-        """Where the app has something to press over the page: the side buttons, the notes, a menu, a sheet (modal: all of it)."""
+        """Where the app has something to press over the page: the side buttons, the notes, a menu, a sheet (modal: all of it). Build 172:
+        each part may give the radius of its corners as a fifth number, so Windows cuts a round button round."""
         rects = []
         try:
             for r in (o or {}).get("rects") or []:
-                x, y, w, h = [float(v) for v in list(r)[:4]]
+                v = [float(n) for n in list(r)[:5]]
+                x, y, w, h = v[:4]
                 if w > 0 and h > 0:
-                    rects.append((x, y, w, h))
+                    rects.append((x, y, w, h, max(0.0, v[4]) if len(v) > 4 else 0.0))
         except Exception:
             rects = []
         self.solid = {"rects": rects[:64], "modal": bool((o or {}).get("modal"))}
         if self.solid["modal"] and self.native and hasattr(self.native, "focus_page"):
             self.native.focus_page()
+        if self.native and hasattr(self.native, "cut"):
+            self.native.cut()          # build 172: Windows cuts them out of the page's view, so they stand over the live page
         return True
 
     def passes(self, x, y):
@@ -823,7 +832,8 @@ class TabHost:
         hx, hy, hw, hh = self.rect[:4]
         if not (hx <= x < hx + hw and hy <= y < hy + hh):
             return False
-        for (rx, ry, rw, rh) in self.solid.get("rects") or ():
+        for q in self.solid.get("rects") or ():
+            rx, ry, rw, rh = q[:4]
             if rx <= x < rx + rw and ry <= y < ry + rh:
                 return False
         return True
@@ -2002,10 +2012,74 @@ class _WinTabs:
         self.dark_ids = {}      # build 148: each tab's night script, so it can be taken back
         self.profiled = None    # build 148: whether the tabs keep their data in a profile of their own
         self.private_ok = False  # build 165: whether this WebView2 can open a tab InPrivate
+        self.cuts = {}          # build 172: per tab, the parts of the app cut out of its view (as last given to Windows)
+        self.rgn = None         # build 172: Windows's own region calls (gdi32, user32), made once
 
     def features(self):
-        return {"icons": True, "dark": True, "find": True, "print": True, "zoom": True, "clear": True, "float": False, "downloads": True,
-                "private": bool(self.private_ok), "trackers": "strict"}
+        # build 172: "cut": the parts of the app over the page are cut out of the page's view (cut), so they stand over the live page
+        return {"icons": True, "dark": True, "find": True, "print": True, "zoom": True, "clear": True, "float": False, "cut": True,
+                "downloads": True, "private": bool(self.private_ok), "trackers": "strict"}
+
+    # ---- build 172: the app over the live page on Windows. Her words (2 December 2026): "the sticky notes do float on top of the website
+    # pages but they still everything going on on the website and disrupts the website from running, please fix this issue on all of
+    # my apps web browsers"; and of the side buttons: "I want the side buttons to actually float on top of the webpages". A page's
+    # WebView2 is a window of its own laid over the app's page, and a window cannot be clear where the app's page should show (the Mac's
+    # web views can: _mac_clear_page). Until now the page was set aside under a still picture whenever a note, a menu or a panel came
+    # over it (the page stopped: no video, no typing, nothing moving), and the side buttons kept a column of their own. Now each part
+    # of the app over the page is cut out of the page's window (its window region, SetWindowRgn): the app's own page shows through the
+    # cut, takes the pointer there, and the page around it stays live. Only a sheet over all of it (modal) still sets the page aside.
+    def cut(self):
+        self.on_ui(self._cut)
+
+    def _regions(self):
+        if self.rgn is None:
+            import ctypes
+            from ctypes import wintypes as w
+            g, u = ctypes.WinDLL("gdi32"), ctypes.WinDLL("user32")   # private handles: the app's other calls keep their own types
+            g.CreateRectRgn.restype, g.CreateRectRgn.argtypes = w.HRGN, [ctypes.c_int] * 4
+            g.CreateRoundRectRgn.restype, g.CreateRoundRectRgn.argtypes = w.HRGN, [ctypes.c_int] * 6
+            g.CombineRgn.restype, g.CombineRgn.argtypes = ctypes.c_int, [w.HRGN, w.HRGN, w.HRGN, ctypes.c_int]
+            g.DeleteObject.restype, g.DeleteObject.argtypes = w.BOOL, [w.HGDIOBJ]
+            u.SetWindowRgn.restype, u.SetWindowRgn.argtypes = ctypes.c_int, [w.HWND, w.HRGN, w.BOOL]
+            self.rgn = (g, u)
+        return self.rgn
+
+    def _cut(self):
+        import math
+        sol = self.host.solid or {}
+        k = float((self.host.rect or (0, 0, 0, 0, 1.0))[4] or 1.0)
+        for i, (wv, d) in list(self.host.views.items()):
+            try:
+                if sol.get("modal") and i == self.host.active and self.full != i:
+                    continue                               # a sheet over it all: the still picture stands in (lower)
+                b = wv.Bounds
+                parts = []
+                if i == self.host.active and self.full != i:
+                    for q in sol.get("rects") or ():
+                        x, y = int(math.floor(q[0] * k)) - b.X, int(math.floor(q[1] * k)) - b.Y
+                        cw, ch = int(math.ceil(q[2] * k)), int(math.ceil(q[3] * k))
+                        if cw <= 0 or ch <= 0 or x >= b.Width or y >= b.Height or x + cw <= 0 or y + ch <= 0:
+                            continue
+                        r = int(round(min(float(q[4]) * k if len(q) > 4 else 0.0, cw / 2.0, ch / 2.0)))
+                        parts.append((x, y, cw, ch, r))
+                key = (b.Width, b.Height, tuple(parts))
+                if self.cuts.get(i) == key:
+                    continue
+                g, u = self._regions()
+                hwnd = int(wv.Handle.ToInt64())
+                if not parts:
+                    u.SetWindowRgn(hwnd, None, True)         # the whole view again
+                else:
+                    whole = g.CreateRectRgn(0, 0, b.Width, b.Height)
+                    for (x, y, cw, ch, r) in parts:
+                        hole = g.CreateRoundRectRgn(x, y, x + cw, y + ch, 2 * r, 2 * r) if r >= 2 else g.CreateRectRgn(x, y, x + cw, y + ch)
+                        g.CombineRgn(whole, whole, hole, 4)    # RGN_DIFF
+                        g.DeleteObject(hole)
+                    if not u.SetWindowRgn(hwnd, whole, True):  # Windows keeps the region it is given; only a refused one is ours to free
+                        g.DeleteObject(whole)
+                self.cuts[i] = key
+            except Exception:
+                _tab_note("a part of " + APP_NAME + " over the page could not be cut out of its view", True)
 
     def on_ui(self, fn):
         from System import Action
@@ -2262,6 +2336,7 @@ class _WinTabs:
             else:
                 self.full = None
                 wv.Bounds = self.px()
+            self._cut()                 # build 172: no cut while a page is full screen; back once it is not
         except Exception:
             _tab_note("a page's full screen", True)
 
@@ -2278,6 +2353,7 @@ class _WinTabs:
     def destroy(self, tid):
         def put_away():
             v = self.host.views.pop(tid, None)
+            self.cuts.pop(tid, None)
             if not v:
                 return
             try:
@@ -2303,6 +2379,7 @@ class _WinTabs:
                     self.page.Focus()
                 except Exception:
                     pass
+            self._cut()                 # build 172: the parts of the app over the page, cut out of the view shown
         self.on_ui(run)
 
     def place(self, r):
@@ -2311,6 +2388,7 @@ class _WinTabs:
             for i, (wv, d) in self.host.views.items():
                 if self.full != i:
                     wv.Bounds = b
+            self._cut()                 # build 172: the cuts follow the view
         self.on_ui(run)
 
     def go(self, tid, what):

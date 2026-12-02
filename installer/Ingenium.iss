@@ -27,7 +27,7 @@
   #define AppIdent "com.yannieforest.ingenium"
 #endif
 #ifndef AppVersion
-  #define AppVersion "8.28"
+  #define AppVersion "8.29"
 #endif
 #ifndef VerNum
   #define VerNum "3.2.0.0"
