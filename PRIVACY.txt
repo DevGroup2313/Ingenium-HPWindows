@@ -38,10 +38,11 @@ Only when you use one of these, and only for that use:
     OpenAlex, Europe PMC, arXiv, Open Library, Wikipedia, DuckDuckGo or
     Brave Search.
 - A job posting by its link: the posting's own site.
-- Dictation, on a copy without its speech files: those files, fetched
-    once.Each service handles what it receives under its own privacy policy.
-    Settings, Security, Offline only holds back every request to the
-    internet until you allow it.
+- Dictation, on a copy without its speech files: those files, fetched once.
+
+Each service handles what it receives under its own privacy policy.
+Settings, Security, Offline only holds back every request to the internet
+until you allow it.
 
 5. BETWEEN YOUR OWN DEVICES
 

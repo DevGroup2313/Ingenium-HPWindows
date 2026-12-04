@@ -249,8 +249,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 9. Fluent Emoji (the pictures on the side keys on Windows 10, inside
-   ingenium.html, from 6.7.1), seven of Microsoft's flat drawings, unchanged
-   https://github.com/microsoft/fluentui-emoji
+   ingenium.html, from 6.7.1), eight of Microsoft's flat drawings (the dove
+   from 8.20), unchanged https://github.com/microsoft/fluentui-emoji
 --------------------------------------------------------------------------
 MIT License
 
@@ -616,3 +616,77 @@ APPENDIX: How to apply the Apache License to your work
         or implied. See the License for the specific language governing
         permissions and limitations under the License.
 
+--------------------------------------------------------------------------
+(The Apache License above is fake-indexeddb's, number 16. Numbers 17 to 19
+were added in 8.33, 4 December 2026.)
+
+17. citeproc-js, by Frank Bennett and contributors (inside ingenium.html:
+    Fontes formats your references with it, and Lector cites them): the file
+    citeproc_commonjs.js of the package citeproc, version 2.4.63, as
+    published at https://www.npmjs.com/package/citeproc (inside it, the
+    citation processor gives its own version as 1.4.61). Its code is
+    unchanged: four lines are added before it and one after it, only so
+    that it loads in a page. It is offered under either the Common Public
+    Attribution License, version 1 or later, or the GNU Affero General
+    Public License, version 3 or later. The full texts of both are at
+    https://opensource.org/licenses/ and https://www.gnu.org/licenses/.
+--------------------------------------------------------------------------
+	Copyright (c) 2009-2019 Frank Bennett
+
+	This program is free software: you can redistribute it and/or
+	modify it under EITHER
+
+      * the terms of the Common Public Attribution License (CPAL) as
+	    published by the Open Source Initiative, either version 1 of
+	    the CPAL, or (at your option) any later version; OR
+
+      * the terms of the GNU Affero General Public License (AGPL)
+        as published by the Free Software Foundation, either version
+        3 of the AGPL, or (at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+	Affero General Public License for more details.
+
+	You should have received copies of the Common Public Attribution
+    License and of the GNU Affero General Public License along with
+    this program.  If not, see <https://opensource.org/licenses/> or
+    <http://www.gnu.org/licenses/> respectively.
+--------------------------------------------------------------------------
+
+18. The Citation Style Language styles and locales (inside ingenium.html:
+    the citation styles of Fontes and Lector), unchanged, from
+    https://github.com/citation-style-language/styles and
+    https://github.com/citation-style-language/locales, under the Creative
+    Commons Attribution-ShareAlike 3.0 Unported licence
+    (https://creativecommons.org/licenses/by-sa/3.0/). Each file names its
+    own authors in its <info> block:
+    - APA Style 7th edition (apa.csl)
+    - Chicago Manual of Style 18th edition (author-date)
+      (chicago-author-date.csl)
+    - Chicago Manual of Style 18th edition (notes and bibliography)
+      (chicago-notes-bibliography.csl)
+    - Cite Them Right 12th edition (author-date/Harvard)
+      (harvard-cite-them-right.csl)
+    - IEEE Reference Guide version 11.29.2023 (ieee.csl)
+    - MHRA Style Guide 4th edition (notes) (mhra-notes.csl)
+    - MLA Handbook 9th edition (in-text citations)
+      (modern-language-association.csl)
+    - Nature (nature.csl)
+    - OSCOLA 4th edition (no ibid.) (oscola-no-ibid.csl)
+    - OSCOLA 4th edition (oscola.csl)
+    - The English locales (locales-en-GB.xml, locales-en-US.xml)
+
+19. Clavis, the search engine and browser made by Yannie D. Forest, carried
+    inside the master and full editions only (never the Gift or Demo
+    editions). Clavis is under its own licence, reproduced in
+    licences/Clavis-LICENCE.txt. The work of others that Clavis carries is
+    listed, with each licence word for word, in Clavis's own notices,
+    reproduced in licences/Clavis-THIRD_PARTY_NOTICES.txt: WordNet 3.0
+    (Princeton University); SCOWL (Kevin Atkinson); citeproc-js and the
+    Citation Style Language styles and locales (17 and 18 above); PDF.js
+    3.11.174 with core-js 3.32.2 (Apache License 2.0 and MIT License);
+    Fluent Emoji (9 above); the airports of OurAirports (public domain);
+    and the fonts Cormorant Garamond, Cinzel, Inter and Atkinson
+    Hyperlegible (SIL Open Font License, Version 1.1).
