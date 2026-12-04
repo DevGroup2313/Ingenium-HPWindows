@@ -5,4 +5,4 @@ Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below is the app itself. The Windows apps built from this repository carry it with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  ae65eb616333dacc9d1f9a215a1124b5d564326887886ccb4e72e96dff5484d8  ingenium.html (100678421 bytes)
+  4bfe902adad5cd56adc1555a32d9b1fd924848e8212173789a7c5f530eda04d4  ingenium.html (100616105 bytes)
