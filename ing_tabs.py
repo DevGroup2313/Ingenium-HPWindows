@@ -9,12 +9,12 @@ import threading as _threading
 import time
 
 APP_PORT = 0
-WINDOW_TITLE = "Ingenium"
-APP_NAME = "Ingenium"
+WINDOW_TITLE = "App"
+APP_NAME = "App"
 _HOOKS = {"log": None, "data": None, "open": None}
 # 8.23: on a Mac the sites' views lie over the app's page, as on Windows, and the page rests them under a still picture beneath its sheets.
-# The app's page clear over them (Clavis's floating page) left them unseen under Ingenium's and Phaistos's own grounds in 8.22.
-# 8.29 (Phaistos 3.21): clear again. Her words (2 December 2026): "I want the side buttons to actually float on top of the webpages", and
+# The app's page clear over them (Clavis's floating page) left them unseen under the apps' own grounds at first.
+# Then clear again. Her words (2 December 2026): "I want the side buttons to actually float on top of the webpages", and
 # of the notes: "they still everything going on on the website and disrupts the website from running ... fix the issue at the root". With
 # the sites over the page, every note and side key set the site aside under its still picture (the site stopped) or kept a column of its
 # own. The page's grounds are now made clear over the site (r428.js: ground(), and rig/t_829_live.js proves no pixel of the page is drawn
@@ -26,7 +26,7 @@ def setup(name, port, log=None, data_dir=None, open_url=None):
     """the app's name (as the tabs' pages and messages say it), its own address (never opened in a tab), its log, its data folder and
     its way of opening a link in the computer's browser"""
     global APP_PORT, WINDOW_TITLE, APP_NAME
-    APP_NAME = WINDOW_TITLE = str(name or "Ingenium")
+    APP_NAME = WINDOW_TITLE = str(name or "App")
     APP_PORT = int(port or 0)
     _HOOKS.update({"log": log, "data": data_dir, "open": open_url})
 
@@ -121,6 +121,14 @@ def _cert_refused(e):
 TAB_MAX_URL = 8192
 
 
+# build 173: a page saved on this computer that the computer itself asked the app to open (the app is its browser): the files it handed, and
+# the pages in their folders (so a saved page's own links work), are the only file:// addresses a tab opens; never one typed or asked by a page
+_TAB_FILES = set()
+
+
+TAB_FILE_EXT = (".html", ".htm", ".xhtml", ".xht", ".shtml", ".svg", ".pdf")
+
+
 _TAB_PUSH = _queue.Queue()
 
 
@@ -135,9 +143,33 @@ def _tab_note(tag, exc=False):
     log_problem("tabs: " + tag, sys.exc_info() if exc else None)
 
 
-def tab_url_ok(url):
-    """A tab opens a page on the web: http or https, of a sane length, never the app's own address."""
+def tab_file_ok(url):
+    """build 173: a file:// address a tab may open: one the computer handed, or a page in the folder of one it handed (or below it)"""
     url = str(url or "")
+    if url in _TAB_FILES:
+        return True
+    try:
+        import posixpath
+        from urllib.parse import urlsplit, unquote
+        p = urlsplit(url)
+        path = unquote(p.path)
+        if p.scheme != "file" or p.netloc not in ("", "localhost") or not path.lower().endswith(TAB_FILE_EXT):
+            return False
+        # never climbing out of the folder (file:///folder/../elsewhere/page.html), never another separator
+        if "/.." in path or "\\" in path or "\x00" in path:
+            return False
+        d = posixpath.dirname(posixpath.normpath(path)).rstrip("/") + "/"
+        return any(d.startswith(posixpath.dirname(posixpath.normpath(unquote(urlsplit(f).path))).rstrip("/") + "/") for f in list(_TAB_FILES))
+    except Exception:
+        return False
+
+
+def tab_url_ok(url):
+    """A tab opens a page on the web: http or https, of a sane length, never the app's own address; build 173: or a page on this computer
+    that the computer handed the app (tab_file_ok)."""
+    url = str(url or "")
+    if url.startswith("file://"):
+        return len(url) <= TAB_MAX_URL and tab_file_ok(url)
     if len(url) > TAB_MAX_URL or not (url.startswith("https://") or url.startswith("http://")):
         return False
     try:
@@ -1028,6 +1060,9 @@ def _mac_classes():
                           and (int(action.modifierFlags()) & int(AppKit.NSEventModifierFlagCommand) or int(action.buttonNumber()) == 2)):
                         policy = WebKit.WKNavigationActionPolicyCancel
                         self.tabs.from_page(s, active=False)
+                elif scheme == "file":   # build 173: a page on this computer the computer handed the app, or one beside it
+                    if not tab_url_ok(s):
+                        policy = WebKit.WKNavigationActionPolicyCancel
                 elif scheme in ("about", "blob", "data"):
                     if scheme == "data" and main:
                         policy = WebKit.WKNavigationActionPolicyCancel
@@ -1833,11 +1868,21 @@ class _MacTabs:
             return AppKit.NSMakeRect(0, 96, max(0, b.size.width - 64), max(0, b.size.height - 96))
         return AppKit.NSMakeRect(r[0], r[1], r[2], r[3])
 
+    @staticmethod
+    def _load_into(wv, url):
+        """build 173: a page on the web is asked for; a page on this computer (a file the computer handed) is read, its folder with it, so
+        its pictures and its own links come too"""
+        import Foundation
+        u = Foundation.NSURL.URLWithString_(url)
+        if url.startswith("file://") and u is not None:
+            wv.loadFileURL_allowingReadAccessToURL_(u, u.URLByDeletingLastPathComponent())
+        else:
+            wv.loadRequest_(Foundation.NSURLRequest.requestWithURL_(u))
+
     def create(self, tid, url):
         def make():
-            import Foundation
             wv = self._view(tid)
-            wv.loadRequest_(Foundation.NSURLRequest.requestWithURL_(Foundation.NSURL.URLWithString_(url)))
+            self._load_into(wv, url)
         self.on_ui(make)
 
     def adopt(self, config, url):
@@ -1913,10 +1958,9 @@ class _MacTabs:
 
     def load(self, tid, url):
         def run():
-            import Foundation
             v = self.host.views.get(tid)
             if v:
-                v[0].loadRequest_(Foundation.NSURLRequest.requestWithURL_(Foundation.NSURL.URLWithString_(url)))
+                self._load_into(v[0], url)
         self.on_ui(run)
 
     def zoom(self, tid, how):
@@ -2254,7 +2298,7 @@ class _WinTabs:
         try:
             u = str(a.Uri or "")
             low = u.lower()
-            if low.startswith("http://") or low.startswith("https://"):
+            if low.startswith("http://") or low.startswith("https://") or low.startswith("file:"):   # build 173: a handed page on this computer too
                 if not tab_url_ok(u):
                     a.Cancel = True
             elif low.startswith("mailto:"):
