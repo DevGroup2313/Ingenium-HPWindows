@@ -25,7 +25,7 @@ call :say ""
 call :say "Ingenium -- building the standalone Windows app"
 call :say ""
 call :say "You do not have to build anything to use Ingenium: ingenium.html in"
-call :say "this folder IS the whole app. This step wraps it in its own window as"
+call :say "this folder runs on its own. This step wraps it in its own window as"
 call :say "an .exe, with its own engine (llama.cpp, many times faster than the"
 call :say "engine inside the page) and a built-in model. The first build downloads"
 call :say "the engine (about 40 MB) and the model (about 1.3 GB) once; later builds"
@@ -184,7 +184,7 @@ if exist dist rmdir /s /q dist
 rem R77: this build's own number (the version, the day and the time it was
 rem built), shown in About, as the cloud builds show theirs
 set "BUILD_NO="
-for /f "usebackq delims=" %%B in (`powershell -NoProfile -Command "Get-Date -Format yyyyMMdd.HHmm"`) do set "BUILD_NO=8.33.%%B"
+for /f "usebackq delims=" %%B in (`powershell -NoProfile -Command "Get-Date -Format yyyyMMdd.HHmm"`) do set "BUILD_NO=8.34.%%B"
 if defined BUILD_NO (
   call :runlive "'%VPY%' tools\stamp_build.py ingenium.html !BUILD_NO!"
   call :say "Build number: !BUILD_NO!"

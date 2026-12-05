@@ -1,0 +1,5 @@
+# Ingenium 8.34: the page and the files kept beside it stay byte for byte as they are in this repository on every computer, so their
+# fingerprints (BUILD_INFO.txt) hold. Without this rule a checkout on Windows writes each line ending of the page as CR LF, and the
+# page inside the Windows app had a fingerprint of its own.
+ingenium.html -text
+carried-*.txt -text

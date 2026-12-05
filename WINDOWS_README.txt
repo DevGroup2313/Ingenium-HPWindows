@@ -46,9 +46,14 @@ Other ways in
 1. Just open it (no build, works now)
 -------------------------------------
 Double-click ingenium.html. It opens in your browser (Edge or Chrome) and
-runs completely offline. That single file is the entire application, and its
-engine is inside it: go to the Models page, add a .gguf model file, and press
-Load.
+runs completely offline. That file is the application, and its engine is
+inside it: go to the Models page, add a .gguf model file, and press Load.
+
+Since version 8.34 the apps Ingenium carries are kept in the files beside it,
+carried-*.txt, so the page has room to grow: keep them together with it. A
+browser does not let a page opened as a file read the files beside it, so
+opened this way Ingenium runs without the apps it carries. The Windows app
+carries the page whole, those apps included.
 
 What was fixed (R64): opened by double-clicking, or in the Windows app's
 window, the engine used to stop at "Loading model 95%" for ever, because the
@@ -213,8 +218,8 @@ again.
 If SmartScreen warns "Windows protected your PC" the first time you run the
 exe, that is the same kind of check as macOS Gatekeeper: it appears for any
 program that has not been through a paid code-signing and reputation process.
-Click "More info", then "Run anyway". You never need the exe anyway:
-ingenium.html is the whole app.
+Click "More info", then "Run anyway". Without the exe, ingenium.html still
+runs on its own, without the apps it carries.
 
 
 What the app connects to

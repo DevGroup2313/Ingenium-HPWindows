@@ -50,7 +50,32 @@ try:
 except Exception:
     VERSION_INFO = None
 ONEDIR = os.environ.get('INGENIUM_ONEDIR') == '1'
-_own = [('ingenium.html', '.'), ('ingenium.ico', '.'), ('ingenium.png', '.')]
+# 8.34: the page in this repository keeps the apps it carries in files beside it (carried-*.txt), so it has room to grow. The app
+# carries the page whole, as every build before 8.34 did: tools/carried.py puts each file back in its place, each checked first by its
+# length and fingerprint, into build/ingenium-whole/ingenium.html, and that page is the one packed; this folder's own page is left as it
+# is. A page that names no such file is packed as it is.
+def _whole_page():
+    with open(os.path.join(SPECPATH, 'ingenium.html'), encoding='utf-8', newline='') as _fh:
+        _pg = _fh.read()
+    if ' data-side="' not in _pg:
+        return 'ingenium.html'
+    _tool = os.path.join(SPECPATH, 'tools', 'carried.py')
+    if not os.path.isfile(_tool):
+        raise SystemExit('ingenium.html keeps files beside it, and tools/carried.py, which puts them back, is not here')
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('ingenium_carried', _tool)
+    _c = importlib.util.module_from_spec(_sp)
+    _sp.loader.exec_module(_c)
+    if not _c.names(_pg):
+        return 'ingenium.html'
+    _w = _c.whole(_pg, SPECPATH)
+    _d = os.path.join(SPECPATH, 'build', 'ingenium-whole')
+    os.makedirs(_d, exist_ok=True)
+    with open(os.path.join(_d, 'ingenium.html'), 'w', encoding='utf-8', newline='') as _fh:
+        _fh.write(_w)
+    print('ingenium.html made whole again from the %d files beside it: %d bytes' % (len(_c.names(_pg)), len(_w.encode('utf-8'))))
+    return os.path.join(_d, 'ingenium.html')
+_own = [(_whole_page(), '.'), ('ingenium.ico', '.'), ('ingenium.png', '.')]
 for _f in ('app.json', 'THIRD_PARTY_NOTICES.txt', 'LICENCE.txt', 'TERMS.txt', 'PRIVACY.txt'):   # 7.37: the terms and the privacy notice
     if os.path.isfile(os.path.join(SPECPATH, _f)):
         _own.append((_f, '.'))
