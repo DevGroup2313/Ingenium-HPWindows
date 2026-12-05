@@ -1,11 +1,11 @@
 Ingenium
-Version: 8.34 (5 December 2026)
+Version: 8.35 (5 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below, with the files it names beside it (carried-*.txt), is the app itself. The Windows apps built from this repository carry it whole again (tools/carried.py puts each file back in its place, checked by its length and fingerprint), with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  8434ae6bc8965e0f1ad387959c87df9a50e70894faac53f813f8939b7fdfb96e  ingenium.html (53490925 bytes)
+  20b301f07955a512999b5caf5aae58f17158c55160430d303887986d3aa9db85  ingenium.html (56692967 bytes)
   bb2ff3b106c7bc3f9c7164109e84db857662a8fb274a049d11dfc7c15739d174  carried-ing-builtin-forge.txt (6813784 bytes)
   0ffaaabfac210d78288db0c06f23703cf22ec300eabdf04e4cc2277034015ee2  carried-ing-builtin-inkwell.txt (1961828 bytes)
   78bf5623aad8e76475639cbc13b6a8e1bac20f91128c7b1532e908cdb8cc3830  carried-ing-builtin-cd.txt (24012476 bytes)
@@ -13,4 +13,4 @@ Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's rele
   ad894dbde90639799c2975a7da1ac308a214ee3d0602a3606b5701f13b6523de  carried-ing-builtin-clavis.txt (6951740 bytes)
   5236ab79285509e0218939ffead04b2452367c9c1ee06cd9c1fdd595d526a031  carried-ing-demo-cd.txt (5960092 bytes)
   4eff24f402b6d972085c0b02ef18985b65ae1c04f4fdfeffa88072ba047dfe0a  carried-ing-demo-forge.txt (584376 bytes)
-  293ad0b74f89904004855678bd7066040adb700c6eb8666323ec593d6aa59215  ingenium.html made whole again (100996623 bytes): the page inside the apps, before their build number is stamped in
+  e5804989251cd6cef6280cd5cfdf59714f6bfa6cc8357a90fc43ab88a6d71b27  ingenium.html made whole again (104198665 bytes): the page inside the apps, before their build number is stamped in
