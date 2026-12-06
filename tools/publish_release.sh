@@ -49,6 +49,17 @@ THIS_RUN=""
 KEPT=""
 while [ $# -gt 0 ]; do
   FILE="$1"; NAME="$2"; shift 2
+  # 8.38: a model published beside the app (her choice of 6 December 2026) is the same file from build to build: when the
+  # release already holds it at the same size it is not sent again, and it is never copied into each version's own release
+  case "$NAME" in *.gguf)
+    HAVE_SZ="$(gh release view "$TAG" --json assets --jq ".assets[] | select(.name == \"$NAME\") | .size" 2>/dev/null || true)"
+    if [ -n "$HAVE_SZ" ] && [ "$HAVE_SZ" = "$(wc -c < "$FILE" | tr -d ' ')" ]; then
+      echo "$NAME is on the release already, at the same size: not sent again"
+      echo "* $NAME: on the release already" >> "$GITHUB_STEP_SUMMARY"
+      THIS_RUN="$THIS_RUN$NAME"$'\n'
+      continue
+    fi ;;
+  esac
   if [ "$(basename "$FILE")" != "$NAME" ]; then cp "$FILE" "${RUNNER_TEMP:-/tmp}/$NAME"; FILE="${RUNNER_TEMP:-/tmp}/$NAME"; fi
   ok=0
   for i in 1 2 3 4; do
@@ -56,7 +67,7 @@ while [ $# -gt 0 ]; do
     echo "upload attempt $i failed; trying again"; sleep $((i * 20))
   done
   [ "$ok" = 1 ] || { echo "::error::$NAME could not be uploaded"; exit 1; }
-  KEPT="$KEPT$FILE"$'\n'
+  case "$NAME" in *.gguf) ;; *) KEPT="$KEPT$FILE"$'\n' ;; esac
   THIS_RUN="$THIS_RUN$NAME"$'\n'
   case "$NAME" in *-Setup.exe) SETUP_MB=$(( ($(wc -c < "$FILE") + 524288) / 1048576 )) ;; esac
   URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${NAME}"
@@ -82,7 +93,9 @@ ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null 
       *-Mac-Apple-Silicon.zip) echo "| **$n** | **Start here** for Macs with Apple silicon (M1 and later, such as a Mac mini; macOS 13.3 or newer): the app alone, about 30 MB; its engine uses the graphics chip. The first time it opens, it downloads its two models (about 2 GB, once). | As for the Intel Mac. |" ;;
       *-Mac-Apple-Silicon-with-models.zip) echo "| $n | The same Apple silicon app with its two models inside (about 2 GB), for a Mac without internet | As above. |" ;;
       *-Setup.exe) echo "| **$n** | **Start here** for Windows 10 and 11: the installer${SETUP_MB:+, about $SETUP_MB MB}. It needs nothing on the PC (no Python, no administrator password). The first time the app opens, it downloads its two models (about 2 GB, once). | Double-click it. If SmartScreen warns, choose More info, then Run anyway. It installs at once and puts ${APP} on the Desktop and in the Start menu; Settings, Apps can remove it. Run a newer one to update. |" ;;
-      *-Windows-with-models.zip) echo "| $n | The same installer with the two models beside it (about 2 GB), for a PC without internet | Unzip it and double-click ${APP}-Setup.exe inside. |" ;;
+      *-Windows-with-models.zip) echo "| $n | The same installer with Velox, its fast model, beside it (about 1 GB), for a PC without internet. Scriba's model is the .gguf file on this page. | Unzip it and double-click ${APP}-Setup.exe inside. |" ;;
+      *.gguf) echo "| $n | A model of Ingenium's lineup as a file of its own (Scriba's, Qwen3.5 2B), for a computer without internet: the copy with the models carries Velox alone | Keep its name as it is. In Ingenium, open **Models**; under **Add a model**, click the box and choose this file. Ingenium uses the file where it is, so keep it there. With internet, Scriba can also be installed from Models without this file. |" ;;
+      *.txt) echo "| $n | The licence of the .gguf model file on this page | Keep it with that file. |" ;;
       *-Windows-portable.zip) echo "| $n | ${APP}.exe, one file that needs no installing. It opens more slowly, because it unpacks itself each time. | Unzip it and double-click ${APP}.exe. It downloads its models the first time it opens. |" ;;
       *) echo "| $n | | |" ;;
     esac

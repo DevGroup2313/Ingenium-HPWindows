@@ -455,6 +455,12 @@ jobs:
         run: |
           # 6.60: the copy with the models takes the installer without the speech models and the folder search (made beside the main one)
           if [ -f "$RUNNER_TEMP/setup-lite/${APP_FILE}-Setup.exe" ]; then cp -f "$RUNNER_TEMP/setup-lite/${APP_FILE}-Setup.exe" "$RUNNER_TEMP/full/$APP_FILE/${APP_FILE}-Setup.exe"; fi
+          # 8.38: her choice of 6 December 2026: the copy with the models carries the first built-in model alone (Velox), and each
+          # other one (Scriba) is published beside it as a file of its own, with its licence, for a computer without internet
+          # (in the app: Models, Add a model; a file of the lineup's own name is known as that model). With both inside, the copy
+          # was over GitHub's limit of 2 GiB for one file (8.37: 2,149,677,956 bytes even without the folder search).
+          rm -rf "$RUNNER_TEMP/apart" && mkdir -p "$RUNNER_TEMP/apart"
+          if python tools/models_apart.py "$RUNNER_TEMP/full/$APP_FILE/models" "$RUNNER_TEMP/apart" > "$RUNNER_TEMP/apart.txt"; then cat "$RUNNER_TEMP/apart.txt" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "::warning::The built-in models could not be set apart (see above); the copy with the models keeps them all"; fi
           cd "$RUNNER_TEMP/full" && 7z a -tzip -mx=1 "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip" "$APP_FILE" > /dev/null
           mkdir -p "$RUNNER_TEMP/portable/$APP_FILE"
           cp "$GITHUB_WORKSPACE/dist/$APP_FILE.exe" "$RUNNER_TEMP/portable/$APP_FILE/"
@@ -570,4 +576,6 @@ jobs:
           # 7.45: the Full and Gift editions' installers, beside Ingenium's own (made above, in Ingenium's own build only)
           for f in Ingenium-Full-Setup.exe Ingenium-Gift-Setup.exe Ingenium-Demo-Setup.exe; do if [ -f "$RUNNER_TEMP/$f" ]; then set -- "$@" "$RUNNER_TEMP/$f" "$f"; fi; done
           # R75: the Python-based package and the older name are retired
+          # 8.38: each built-in model set apart from the copy with the models, and its licence, published beside it
+          for f in "$RUNNER_TEMP/apart"/*; do if [ -f "$f" ]; then set -- "$@" "$f" "$(basename "$f")"; fi; done
           OBSOLETE="${APP_FILE}-Windows.zip ${APP_FILE}-Windows-no-model.zip $GONE" bash tools/publish_release.sh Windows "$@"
