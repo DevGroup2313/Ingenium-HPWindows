@@ -562,9 +562,12 @@ jobs:
           # 6.59: GitHub refuses a file of 2 GiB; the copy with the models goes up only below 2,140,000,000 bytes (the summary says)
           SZ=$(stat -c%s "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip")
           echo "* The copy with the models: $SZ bytes" >> "$GITHUB_STEP_SUMMARY"
+          # 8.38: when it is not published, an older copy is taken off the release (R74), so it is never mistaken for this build's
+          # (8.36 and 8.37 were over, and the release still offered 8.35's copy beside them)
+          GONE=""
           if [ "$SZ" -le 2140000000 ]; then set -- "$@" "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip" "${APP_FILE}-Windows-with-models.zip"
-          else echo "::warning::The copy with the models is $SZ bytes, over GitHub's limit: it is not published this time"; fi
+          else echo "::warning::The copy with the models is $SZ bytes, over GitHub's limit: it is not published this time"; GONE="${APP_FILE}-Windows-with-models.zip"; fi
           # 7.45: the Full and Gift editions' installers, beside Ingenium's own (made above, in Ingenium's own build only)
           for f in Ingenium-Full-Setup.exe Ingenium-Gift-Setup.exe Ingenium-Demo-Setup.exe; do if [ -f "$RUNNER_TEMP/$f" ]; then set -- "$@" "$RUNNER_TEMP/$f" "$f"; fi; done
           # R75: the Python-based package and the older name are retired
-          OBSOLETE="${APP_FILE}-Windows.zip ${APP_FILE}-Windows-no-model.zip" bash tools/publish_release.sh Windows "$@"
+          OBSOLETE="${APP_FILE}-Windows.zip ${APP_FILE}-Windows-no-model.zip $GONE" bash tools/publish_release.sh Windows "$@"
