@@ -690,3 +690,39 @@ were added in 8.33, 4 December 2026.)
     Fluent Emoji (9 above); the airports of OurAirports (public domain);
     and the fonts Cormorant Garamond, Cinzel, Inter and Atkinson
     Hyperlegible (SIL Open Font License, Version 1.1).
+
+20. three.js, release r128 (inside ingenium.html: it draws the astrolabe at
+    the top of Opes in 3D), https://github.com/mrdoob/three.js. Its code is
+    unchanged.
+--------------------------------------------------------------------------
+The MIT License
+
+Copyright (c) 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--------------------------------------------------------------------------
+
+21. Natural Earth (inside ingenium.html: the lands on the astrolabe's globe
+    in Opes are drawn from its land at the scale of 1:110 million),
+    https://www.naturalearthdata.com. Natural Earth's maps are in the public
+    domain; its terms of use are at
+    https://www.naturalearthdata.com/about/terms-of-use/. It is named here
+    with thanks.
+
+(Numbers 20 and 21 were added in 8.44, 9 December 2026.)
