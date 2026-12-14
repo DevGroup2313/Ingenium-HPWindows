@@ -11615,6 +11615,32 @@ def _desk_when(txt, fallback):
     return int(m.group(1)) if m else fallback
 
 
+def _desk_sealed_head(txt):
+    """8.50 (app_desk_850.py): a sealed desk's clear header (its counts, and the sign-in it is sealed with), read without its sealed
+    body. Until 8.49 a sealed desk was listed as "0 conversations, 0 messages" with no titles, so a desk sealed under an earlier
+    sign-in could not be recognised among the earlier desks. The record in the header opens nothing without its password, its ten
+    words or its key file."""
+    try:
+        if not txt.startswith('{"ing":"locked"'):
+            return None
+        i = txt.find(',"body":"')
+        if i < 0 or i > 262144:
+            return None
+        h = json.loads(txt[:i] + "}")
+        n = h.get("n") if isinstance(h.get("n"), dict) else {}
+        lk = h.get("lock") if isinstance(h.get("lock"), dict) else {}
+        return {"chats": int(n.get("chats") or 0), "messages": int(n.get("messages") or 0),
+                "lockMade": int(lk.get("made") or 0), "lockUser": str(lk.get("user") or "")[:60]}
+    except Exception:
+        return None
+
+
+def _desk_sealed_mark(e, sh):
+    if sh:
+        e.update({"chats": sh["chats"], "messages": sh["messages"], "sealed": True, "lockMade": sh["lockMade"], "lockUser": sh["lockUser"]})
+    return e
+
+
 def _desk_list():
     """Earlier desks on this computer: the kept copies and the web view's earlier stores, newest first."""
     out = []
@@ -11624,9 +11650,10 @@ def _desk_list():
             try:
                 txt = f.read_text(encoding="utf-8")
                 c, m = _desk_counts(txt)
-                out.append({"id": "b:" + f.name, "kind": "kept", "reason": f.name.split("-", 3)[-1][:-5],
-                            "when": _desk_when(txt, int(f.stat().st_mtime * 1000)), "size": len(txt),
-                            "chats": c, "messages": m, "titles": _desk_titles(txt)})
+                sh = _desk_sealed_head(txt)
+                out.append(_desk_sealed_mark({"id": "b:" + f.name, "kind": "kept", "reason": f.name.split("-", 3)[-1][:-5],
+                                              "when": _desk_when(txt, int(f.stat().st_mtime * 1000)), "size": len(txt),
+                                              "chats": c, "messages": m, "titles": [] if sh else _desk_titles(txt)}, sh))
             except Exception:
                 pass
     for path in _desk_webkit_files():
@@ -11638,8 +11665,9 @@ def _desk_list():
             mt = int(os.stat(path).st_mtime * 1000)
         except Exception:
             mt = 0
-        out.append({"id": "w:" + path, "kind": "web view", "reason": "an earlier address", "when": _desk_when(txt, mt),
-                    "size": len(txt), "chats": c, "messages": m, "titles": _desk_titles(txt)})
+        sh = _desk_sealed_head(txt)
+        out.append(_desk_sealed_mark({"id": "w:" + path, "kind": "web view", "reason": "an earlier address", "when": _desk_when(txt, mt),
+                                      "size": len(txt), "chats": c, "messages": m, "titles": [] if sh else _desk_titles(txt)}, sh))
     out.sort(key=lambda x: x.get("when", 0), reverse=True)
     return out[:60]
 
@@ -17125,7 +17153,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "8.48"  # ING-SELF-RELEASE
+_SELF_RELEASE = "8.50"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
