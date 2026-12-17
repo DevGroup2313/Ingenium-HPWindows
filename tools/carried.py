@@ -73,7 +73,8 @@ def _names(ident, n):
 
 
 def _carried_ids(page):
-    ids = list(dict.fromkeys(re.findall(r'<script\b[^>]*\sid="(ing-builtin-[a-z0-9-]+)"', page)))
+    # 8.54: and every ing-scene-<key> block, a place to walk in that the Quiet Screen opens (the street of Babylon, modules/r447.js)
+    ids = list(dict.fromkeys(re.findall(r'<script\b[^>]*\sid="(ing-(?:builtin|scene)-[a-z0-9-]+)"', page)))
     return ids + [d for d in DEMOS if re.search(r'<script\b[^>]*\sid="%s"' % re.escape(d), page)]
 
 

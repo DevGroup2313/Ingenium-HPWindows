@@ -1,11 +1,11 @@
 Ingenium
-Version: 8.53 (17 December 2026)
+Version: 8.54 (17 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below, with the files it names beside it (carried-*.txt), is the app itself. The Windows apps built from this repository carry it whole again (tools/carried.py puts each file back in its place, checked by its length and fingerprint), with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  833a18eaa1b21dbd9b220af58c1e42e213e7ecbb94a90b8bc39ac209e636f195  ingenium.html (60957792 bytes)
+  c1ded54dcd48ad9323ad6716d7fe82be6120dd9f9583d9ff4c360a5c7e396c42  ingenium.html (60969475 bytes)
   66f075855b6b891cf612096318160621e9cf525e4020d65871d27e73dabe45c6  carried-ing-builtin-forge.txt (11217264 bytes)
   41a5af003a7d5062172ceb7f74b1e1fb625bcb1364ce3ed273e0163ba05a5dc3  carried-ing-builtin-inkwell.txt (1969212 bytes)
   08d9d27dd616b03e427835aad93cd77a212b862d102085d3f4f82015993cd167  carried-ing-builtin-cd.txt (28463832 bytes)
@@ -13,6 +13,7 @@ Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's rele
   166eec8aee8492a63a811bddc998b0ce0f4b70f01596e1af22c02296205f28ad  carried-ing-builtin-clavis.txt (13184940 bytes)
   505cbde35b946d547b848d464e5187b7bceb6f29d47f85b945c58c9d9380e782  carried-ing-builtin-phaistos.txt (88464740 bytes)
   116772b358f6e6f7e7f9708f9aefb4f09a18aff4f5b9dcbfa0ac903c55356dee  carried-ing-builtin-nexus.txt (499756 bytes)
+  fc1b809f9298aed39362c010086eb58f25b7b681759cfc2f18cf2d8c649306bb  carried-ing-scene-babylon.txt (14012720 bytes)
   79ccc96bee578d239186782f0d515d3ba21afe1561eb9c3ac72f8ffe62973408  carried-ing-demo-cd.txt (5961916 bytes)
   5722bf8a28e32937789f25c3d343562bea3cd4686b6a23f60999b0772c10ab14  carried-ing-demo-forge.txt (142480 bytes)
-  7da66e2ec97c9a37dfed07ef02dcf77dcc36a852ec42598c6e33610ac14c8e43  ingenium.html made whole again (212084654 bytes): the page inside the apps, before their build number is stamped in
+  cdb1670b605ed878e835a680da1ab1ccce4ecac609a411776e8f4c1a5c073d41  ingenium.html made whole again (226109076 bytes): the page inside the apps, before their build number is stamped in

@@ -726,3 +726,44 @@ THE SOFTWARE.
     with thanks.
 
 (Numbers 20 and 21 were added in 8.44, 9 December 2026.)
+
+22. A street of Babylon, live (carried beside the page in the master
+    edition only, as carried-ing-scene-babylon.txt, and opened from the
+    Quiet Screen). It carries the work of others listed here, and names
+    each again in its own credits.
+
+    three.js, release 0.187.0, https://github.com/mrdoob/three.js. Its code
+    is unchanged. It is under the MIT License, whose text is given in 20
+    above, with this copyright line:
+        Copyright (c) 2010-2026 three.js authors
+
+    fflate 0.8.2, https://github.com/101arrowz/fflate. Its code is
+    unchanged. It is under the MIT License, whose text is given in 20
+    above, with this copyright line:
+        Copyright (c) 2023 Arjun Barrett
+
+    Four head scans from Sketchfab, under the Creative Commons Attribution
+    4.0 International licence (CC BY 4.0),
+    https://creativecommons.org/licenses/by/4.0/. All four were changed:
+    fitted, reshaped and blended into the two faces of the street.
+      "Hector Navarro Bust" by Coltranne,
+        https://sketchfab.com/3d-models/hector-navarro-bust-910f9df8ead2496e8533e5886cc62c05
+      "Head scan 13 (photogrammetry)" by yaro.pro,
+        https://sketchfab.com/3d-models/head-scan-13-photogrammetry-5e6d2804405449e6b3bd96cd12d8b1ab
+      "My bald father bust" by Coltranne,
+        https://sketchfab.com/3d-models/my-bald-father-bust-d281e5e165204f89a760552cf9f79897
+      "Head scan 02 (Optimized PBR)" by Cratera Games,
+        https://sketchfab.com/3d-models/head-scan-02-optimized-pbr-2f1978b43032415c8fdf911c7acfb1a4
+
+    Bodies from the MakeHuman assets, released as CC0, through the MPFB
+    add-on for Blender; textures from Poly Haven, https://polyhaven.com,
+    released as CC0 (Clay Plaster, Rough Plaster Brick 02, White Rough
+    Plaster, Clay Block Wall, Rough Plaster Broken, Dirt, Dry Mud Field 001,
+    Brown Mud Dry, Yellow Bricks, Weathered Brown Planks, Palm Tree Bark and
+    Rough Linen). They are named here with thanks.
+
+    Passages from R. Koldewey, The Excavations at Babylon, translated by
+    A. S. Johns (Macmillan, 1914), and from Herodotus, translated by G. C.
+    Macaulay, both read from Project Gutenberg.
+
+(Number 22 was added in 8.54, 17 December 2026.)
