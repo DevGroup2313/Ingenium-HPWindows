@@ -931,6 +931,26 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+10. The Quiet Screen's pictures made from the work of others (build 204),
+    inside the page:
+    a. "Seagull" by Dayvable, on Sketchfab,
+       https://sketchfab.com/3d-models/seagull-dc42ffc81c86480e9e7f7752fa134174,
+       under the Creative Commons Attribution 4.0 International licence
+       (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). It was
+       changed: its wing beat was made gentler, and the bird was rendered
+       from fifteen views as grey pictures, which are all that is carried.
+    b. "Mt Nimrod Scenic Reserve - Waterfall on Nimrod Stream (video).webm"
+       by David Nind (2025), on Wikimedia Commons, given to the public
+       domain under the Creative Commons CC0 1.0 dedication:
+       https://commons.wikimedia.org/wiki/File:Mt_Nimrod_Scenic_Reserve_-_Waterfall_on_Nimrod_Stream_(video).webm
+       Only its water, as grey frames, is carried, laid over the falls of
+       the elven valley. CC0 asks for no credit; it is given all the same.
+    c. The ground of the Citadelle's mountain, from NASA's Shuttle Radar
+       Topography Mission (SRTM) at one arc second, in the public domain,
+       read from the tile N19W073 as served by the Terrain Tiles set on
+       Amazon Web Services:
+       https://s3.amazonaws.com/elevation-tiles-prod/skadi/N19/N19W073.hgt.gz
+
 --------------------------------------------------------------------------
 The Apache License 2.0 (for PDF.js, number 5)
 --------------------------------------------------------------------------
