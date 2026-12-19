@@ -727,10 +727,10 @@ THE SOFTWARE.
 
 (Numbers 20 and 21 were added in 8.44, 9 December 2026.)
 
-22. A street of Babylon, live (carried beside the page in the master
-    edition only, as carried-ing-scene-babylon.txt, and opened from the
-    Quiet Screen). It carries the work of others listed here, and names
-    each again in its own credits.
+22. Babylon, live (carried beside the page in the master edition only, as
+    carried-ing-scene-babylon.txt, and opened from the Quiet Screen). Since
+    8.60 it is a whole city to walk through. It carries the work of others
+    listed here.
 
     three.js, release 0.187.0, https://github.com/mrdoob/three.js. Its code
     is unchanged. It is under the MIT License, whose text is given in 20
@@ -742,31 +742,36 @@ THE SOFTWARE.
     above, with this copyright line:
         Copyright (c) 2023 Arjun Barrett
 
-    Four head scans from Sketchfab, under the Creative Commons Attribution
-    4.0 International licence (CC BY 4.0),
-    https://creativecommons.org/licenses/by/4.0/. All four were changed:
-    fitted, reshaped and blended into the two faces of the street.
-      "Hector Navarro Bust" by Coltranne,
-        https://sketchfab.com/3d-models/hector-navarro-bust-910f9df8ead2496e8533e5886cc62c05
-      "Head scan 13 (photogrammetry)" by yaro.pro,
-        https://sketchfab.com/3d-models/head-scan-13-photogrammetry-5e6d2804405449e6b3bd96cd12d8b1ab
-      "My bald father bust" by Coltranne,
-        https://sketchfab.com/3d-models/my-bald-father-bust-d281e5e165204f89a760552cf9f79897
-      "Head scan 02 (Optimized PBR)" by Cratera Games,
-        https://sketchfab.com/3d-models/head-scan-02-optimized-pbr-2f1978b43032415c8fdf911c7acfb1a4
+    three-mesh-bvh 0.9.1, https://github.com/gkjohnson/three-mesh-bvh (it
+    keeps the walker on the ground and out of the walls). Its code is
+    unchanged. It is under the MIT License, whose text is given in 20
+    above, with this copyright line:
+        Copyright (c) 2018 Garrett Johnson
 
-    Bodies from the MakeHuman assets, released as CC0, through the MPFB
-    add-on for Blender; textures from Poly Haven, https://polyhaven.com,
-    released as CC0 (Clay Plaster, Rough Plaster Brick 02, White Rough
-    Plaster, Clay Block Wall, Rough Plaster Broken, Dirt, Dry Mud Field 001,
-    Brown Mud Dry, Yellow Bricks, Weathered Brown Planks, Palm Tree Bark and
-    Rough Linen). They are named here with thanks.
+    N8AO 2.1.2, https://github.com/N8python/n8ao (the soft shade where
+    walls meet the ground). Its code is unchanged. It is given to the
+    public domain under the Creative Commons CC0 1.0 dedication,
+    https://creativecommons.org/publicdomain/zero/1.0/.
 
-    Passages from R. Koldewey, The Excavations at Babylon, translated by
-    A. S. Johns (Macmillan, 1914), and from Herodotus, translated by G. C.
-    Macaulay, both read from Project Gutenberg.
+    From Poly Haven, https://polyhaven.com, all given to the public domain
+    under the Creative Commons CC0 1.0 dedication, and all changed (cut,
+    toned and made smaller for the web):
+      textures: Clay Plaster, Clay Block Wall and Red Sandstone Pavement by
+        Amal Kumar; Cracked Concrete Wall by Dimitrios Savva, with Rico
+        Cilliers; Brown Planks 03 and Dry Ground Rocks by Rob Tuytel; Palm
+        Bark, Forest Ground 06 and Leafy Grass by Charlotte Baglioni;
+      trees: Island Tree 01 and Island Tree 02 by Rob Tuytel and Rico
+        Cilliers; Othonna Cerarioides and Searsia Burchellii by James Ray
+        Cock and Jenelle van Heerden;
+      the sky: Kloofendal 48d Partly Cloudy (Pure Sky) by Greg Zaal, its
+        sky edited by Jarod Guest. Its clouds are cut from its blue and
+        drift over a clear sky.
+    CC0 asks for no credit; it is given all the same, with thanks.
 
-(Number 22 was added in 8.54, 17 December 2026.)
+(Number 22 was added in 8.54, 17 December 2026, for the street of Babylon,
+and written anew in 8.61, 19 December 2026, for the whole city that took
+the street's place in 8.60. The city carries none of the street's head
+scans, bodies or passages.)
 
 23. The Quiet Screen's pictures made from the work of others (inside
     ingenium.html, and in each edition that carries the Quiet Screen):
