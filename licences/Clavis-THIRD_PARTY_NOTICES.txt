@@ -950,6 +950,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        read from the tile N19W073 as served by the Terrain Tiles set on
        Amazon Web Services:
        https://s3.amazonaws.com/elevation-tiles-prod/skadi/N19/N19W073.hgt.gz
+    d. The clouds of the Quiet Screen's sky (build 205): cut from "Kloofendal
+       48d Partly Cloudy (Pure Sky)" by Greg Zaal, its sky edited by Jarod
+       Guest, from Poly Haven, https://polyhaven.com, given to the public
+       domain under the Creative Commons CC0 1.0 dedication. Only its
+       clouds are carried, as one grey picture. CC0 asks for no credit; it
+       is given all the same.
 
 --------------------------------------------------------------------------
 The Apache License 2.0 (for PDF.js, number 5)
