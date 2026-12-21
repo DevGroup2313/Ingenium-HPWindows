@@ -3940,6 +3940,13 @@ class IngeniumApi(_LiteWindows):
     def desk_keep_text(self, raw, reason="before-adopt"):
         return _desk_keep(reason or "kept", raw if isinstance(raw, str) else str(raw or ""))
 
+    # 8.65 (app_sib_865.py): the other app of the family on this computer, its work read for Bring in your work (modules/r449.js)
+    def sib_desk(self):
+        return _sib_desk()
+
+    def sib_big_get(self, bid):
+        return _sib_big_get(bid)
+
     def share_find(self):
         return _share_find()
 
@@ -4667,6 +4674,13 @@ class IngeniumApiSingle(_LiteWindows):
 
     def desk_keep_text(self, raw, reason="before-adopt"):
         return _desk_keep(reason or "kept", raw if isinstance(raw, str) else str(raw or ""))
+
+    # 8.65 (app_sib_865.py): the other app of the family on this computer, its work read for Bring in your work (modules/r449.js)
+    def sib_desk(self):
+        return _sib_desk()
+
+    def sib_big_get(self, bid):
+        return _sib_big_get(bid)
 
     def share_find(self):
         return _share_find()
@@ -11738,7 +11752,7 @@ def _share_find():
                     with urllib.request.urlopen("http://%s:%d/ingenium/hello" % (ip, port), timeout=2.5) as resp:
                         h = json.loads(resp.read().decode("utf-8", "replace") or "{}")
                     if h.get("app") == "Ingenium":
-                        hits.append({"address": "%s:%d" % (ip, port), "computer": h.get("computer") or "",
+                        hits.append({"address": "%s:%d" % (ip, port), "computer": h.get("computer") or "", "name": str(h.get("name") or "")[:40],
                                      "models": h.get("models") or 0, "lends": bool(h.get("lends", True)),
                                      "callins": bool(h.get("callins")), "id": str(h.get("id") or ""),
                                      "kind": str(h.get("kind") or ""), "addresses": list(h.get("addresses") or [])[:8]})
@@ -11819,6 +11833,71 @@ def _big_del(bid):
         return True
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------------------
+# 8.65 (app_sib_865.py): Ingenium and Phaistos, each in the other. The other app's own folder sits beside this one's (Application
+# Support on a Mac, APPDATA on Windows); its desk and long texts are read there, on her press, and never written.
+# ---------------------------------------------------------------------------
+_SIB_OF = {"Ingenium": "Phaistos", "Phaistos": "Ingenium"}  # ING-SIB: the family's two apps, kept as written in Phaistos's launcher
+
+
+def _sib_name():
+    return _SIB_OF.get(APP_NAME, "")
+
+
+def _sib_dir():
+    """the other app's own folder on this computer, or None"""
+    n = _sib_name()
+    if not n:
+        return None
+    try:
+        home = pathlib.Path.home()
+        if sys.platform == "darwin":
+            d = home / "Library" / "Application Support" / n
+        elif sys.platform.startswith("win"):
+            d = pathlib.Path(os.environ.get("APPDATA", str(home))) / n
+        else:
+            d = home / ".local" / "share" / n.lower()
+        return d if d.is_dir() else None
+    except Exception:
+        return None
+
+
+def _sib_desk():
+    """the other app's own desk: {ok, app, found, sealed, head, chats, messages, when, size, text}"""
+    n = _sib_name()
+    d = _sib_dir()
+    if d is None:
+        return {"ok": True, "app": n, "found": False}
+    f = d / "desk.json"
+    try:
+        if not f.is_file():
+            return {"ok": True, "app": n, "found": False}
+        st = f.stat()
+        if st.st_size > 64 * 1024 * 1024:
+            return {"ok": False, "app": n, "found": True, "error": "TOOBIG", "size": st.st_size}
+        txt = f.read_text(encoding="utf-8")
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "app": n, "found": True, "error": str(e)[:200]}
+    sh = _desk_sealed_head(txt) if "_desk_sealed_head" in globals() else None
+    c, m = (sh["chats"], sh["messages"]) if sh else _desk_counts(txt)
+    return {"ok": True, "app": n, "found": True, "sealed": bool(sh) or txt.startswith('{"ing":"locked"'), "head": sh or {},
+            "chats": c, "messages": m, "when": int(st.st_mtime * 1000), "size": len(txt), "text": txt}
+
+
+def _sib_big_get(bid):
+    """one long text of the other app's desk, by the id its conversation names"""
+    if not isinstance(bid, str) or not _BIG_ID.match(bid):
+        return {"ok": False, "error": "not a long text's name"}
+    d = _sib_dir()
+    try:
+        f = None if d is None else d / "big" / (bid + ".txt")
+        if f is not None and f.is_file() and f.stat().st_size <= 64 * 1024 * 1024:
+            return {"ok": True, "text": f.read_text(encoding="utf-8")}
+    except Exception:
+        log_problem("sib_big_get failed", sys.exc_info())
+    return {"ok": False, "error": "not kept there"}
 
 
 def _big_gc(live):
@@ -17153,7 +17232,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "8.64"  # ING-SELF-RELEASE
+_SELF_RELEASE = "8.65"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
