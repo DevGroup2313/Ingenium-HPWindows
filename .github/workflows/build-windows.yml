@@ -64,8 +64,56 @@ jobs:
           # Windows' own file version allows no part above 65535
           echo "INGENIUM_VERNUM=3.6.0.${{ github.run_number }}" >> "$GITHUB_ENV"
 
-      - name: Get the engine (llama.cpp's Windows build, checked)
+      - name: Get the engines (llama.cpp's Windows builds, each checked; the newer one beside the proven one)
         run: python tools/get_engine_windows.py engine/windows-x64.zip
+
+      # 8.67, her words: "I don't want to lose my reliable llama cpp engine, I want the option of a newer engine where it tested and
+      # proven to work and work well but I still want the llama engine kept optional or in some cases as a backup or default". The
+      # newer engine (llama.cpp b13581, named in engine_windows.json) is proved on this machine before it goes into the app: it must
+      # name the commit it was built from, load LFM3 1.7B (a kind of model the proven engine cannot read) and answer. Otherwise it
+      # is left out, and the app carries the proven engine alone. The app uses it only for the kinds the proven engine lacks, or by
+      # her choice in Settings, and goes back to the proven engine by itself when it cannot load a model.
+      - name: The model the newer engine is proved with (LFM3 1.7B), from the build cache when it was downloaded before
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ingenium-check
+          key: check-lfm3-1.7b-q4km-3793e1e6
+
+      - name: Prove the newer engine on this machine (it goes into the app only when it answers)
+        continue-on-error: true
+        run: |
+          set +e
+          Z=engine-next/windows-x64.zip
+          note() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo "$1"; }
+          stop() { taskkill //F //FI "IMAGENAME eq llama-server.exe" > /dev/null 2>&1; kill "$PID" 2>/dev/null; true; }
+          drop() { stop; rm -f "$Z"; note "* $1: the newer engine is left out, and the app carries the proven engine alone"; echo "::warning::$1; the newer engine is left out"; exit 0; }
+          note "### The newer engine, proved on this machine"
+          [ -f "$Z" ] || { note "* Not packed (see the step before): the app carries the proven engine alone"; exit 0; }
+          D="$RUNNER_TEMP/engine-next-check"; rm -rf "$D"; mkdir -p "$D"
+          7z x -y -o"$D" "$Z" > /dev/null || drop "it could not be unpacked"
+          WANT="$(python -c "import json;print(json.load(open('engine_windows.json'))['newer']['commit'])")"
+          SAID="$("$D/llama-server.exe" --version 2>&1 | tr -d '\r' | tr '\n' ' ')"
+          note "* Its own word: \`$SAID\`"
+          case "$SAID" in *"$WANT"*) ;; *) drop "it does not name the commit it was built from ($WANT)" ;; esac
+          M="$HOME/.cache/ingenium-check/LFM3-1.7B-Q4_K_M.gguf"; mkdir -p "$(dirname "$M")"
+          SUM=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
+          if [ ! -f "$M" ] || [ "$(sha256sum "$M" | cut -d' ' -f1)" != "$SUM" ]; then
+            curl -fsSL --retry 4 --max-time 900 -o "$M" "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf" \
+              || drop "the model it is proved with could not be fetched"
+            [ "$(sha256sum "$M" | cut -d' ' -f1)" = "$SUM" ] || { rm -f "$M"; drop "the model it is proved with did not match its fingerprint"; }
+          fi
+          # as the app starts it on a computer without a graphics chip
+          "$D/llama-server.exe" -m "$M" --host 127.0.0.1 --port 18931 -c 4096 -np 1 --jinja --no-webui --cache-reuse 256 --device none -ngl 0 -b 512 > "$RUNNER_TEMP/next-check.log" 2>&1 &
+          PID=$!
+          up=0; for i in $(seq 1 120); do sleep 2; curl -s http://127.0.0.1:18931/health | grep -q ok && { up=1; break; }; done
+          [ "$up" = 1 ] || { tail -20 "$RUNNER_TEMP/next-check.log"; drop "it did not load LFM3 within four minutes"; }
+          R="$(curl -s -H 'content-type: application/json' -d '{"messages":[{"role":"user","content":"What is 17 times 3? Answer briefly."}],"max_tokens":300,"temperature":0.1,"chat_template_kwargs":{"enable_thinking":false}}' http://127.0.0.1:18931/v1/chat/completions)"
+          stop
+          ANS="$(printf '%s' "$R" | python -c "import json,sys;m=json.load(sys.stdin)['choices'][0]['message'];print(' '.join((m.get('content') or '').split())[:160])" 2>/dev/null)"
+          [ -n "$ANS" ] || { echo "$R" | head -c 600; drop "it loaded LFM3 but gave no reply"; }
+          note "* It loaded LFM3 1.7B and answered: \`$ANS\`"
+          note "* It goes into the app beside the proven engine"
+
 
       # R78: llama.cpp's trainer (llama-finetune.exe), for "Train a small model
       # from zero". llama.cpp's published Windows build does not carry it, so
@@ -224,6 +272,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/engine/windows-x64"
           7z x -y -o"$RUNNER_TEMP/engine/windows-x64" engine/windows-x64.zip > /dev/null
           test -f "$RUNNER_TEMP/engine/windows-x64/llama-server.exe"
+          # 8.67: the newer engine beside it, when the build proved it (above)
+          rm -rf "$RUNNER_TEMP/engine-next"
+          if [ -f engine-next/windows-x64.zip ]; then
+            mkdir -p "$RUNNER_TEMP/engine-next/windows-x64"
+            7z x -y -o"$RUNNER_TEMP/engine-next/windows-x64" engine-next/windows-x64.zip > /dev/null
+            test -f "$RUNNER_TEMP/engine-next/windows-x64/llama-server.exe"
+          fi
           # the built-in models must be the ones the page's lineup names (R70)
           python tools/check_lineup.py
           python tools/prepare_desktop_model.py "$RUNNER_TEMP/models" desktop
@@ -238,10 +293,14 @@ jobs:
           if (-not $iscc) { Write-Output "::error::Inno Setup could not be installed"; exit 1 }
           Write-Output "Inno Setup: $iscc $((Get-Item $iscc).VersionInfo.ProductVersion)"
           $out = Join-Path $env:RUNNER_TEMP 'setup'
+          # 8.67: the newer engine, beside the proven one, when the build proved it
+          $nx = Join-Path $env:RUNNER_TEMP 'engine-next\windows-x64'
+          $nextDef = @(); if (Test-Path (Join-Path $nx 'llama-server.exe')) { $nextDef = @("/DEngineNextDir=$nx") }
+          Write-Output ("Newer engine in the installers: " + $(if ($nextDef.Count) { 'yes' } else { 'no (the proven engine alone)' }))
           & $iscc /Qp "/DAppName=$env:APP_NAME" "/DAppFile=$env:APP_FILE" "/DAppIdent=$env:APP_ID" `
             "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$PWD" `
             "/DSrcDir=$(Join-Path $PWD "dist\$env:APP_FILE")" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
-            "/DOutDir=$out" installer\Ingenium.iss
+            "/DOutDir=$out" @nextDef installer\Ingenium.iss
           if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer could not be made"; exit 1 }
           $setup = Get-Item (Join-Path $out "$env:APP_FILE-Setup.exe")
           Write-Output ("Made {0}: {1:N1} MB" -f $setup.Name, ($setup.Length / 1MB))
@@ -257,7 +316,7 @@ jobs:
           & $iscc /Qp "/DAppName=$env:APP_NAME" "/DAppFile=$env:APP_FILE" "/DAppIdent=$env:APP_ID" `
             "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$PWD" `
             "/DSrcDir=$lite" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
-            "/DOutDir=$outLite" installer\Ingenium.iss
+            "/DOutDir=$outLite" @nextDef installer\Ingenium.iss
           if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer for the copy with the models could not be made"; exit 1 }
           $sl = Get-Item (Join-Path $outLite "$env:APP_FILE-Setup.exe")
           Write-Output ("Made the installer for the copy with the models: {0:N1} MB" -f ($sl.Length / 1MB))
@@ -342,6 +401,22 @@ jobs:
           if ($r.error) { Note ("* Error: " + $r.error) }
           Get-Content $res
           if ($p.ExitCode -ne 0 -or -not $r.ok) { Write-Output "::error::the installed app's engine did not answer correctly"; exit 1 }
+          # 8.67: the same self-test on the newer engine, when the app carries it. A failure is said here; the app itself goes back
+          # to the proven engine whenever the newer one cannot load a model
+          if (Test-Path (Join-Path $inst 'engine-next\windows-x64\llama-server.exe')) {
+            $res2 = Join-Path $env:RUNNER_TEMP 'selftest-next.json'
+            $p2 = Start-Process -FilePath $exe -ArgumentList @('--selftest-model', 'builtin', '--selftest-out', $res2, '--selftest-engine', 'newer') -WorkingDirectory $inst -Wait -PassThru
+            $n = if (Test-Path $res2) { Get-Content $res2 -Raw | ConvertFrom-Json } else { $null }
+            $want = (Get-Content engine_windows.json -Raw | ConvertFrom-Json).newer.commit
+            $proved = [bool]($n -and $n.ok -and $n.engine.kind -eq 'newer' -and ("" + $n.engine.build).Contains($want))
+            Note ("### The installed app's newer engine: self-test " + $(if ($proved) { "passed" } else { "FAILED" }))
+            if ($n) {
+              Note ("* The engine that answered: " + $n.engine.version + " (" + $n.engine.kind + "); its own word: ``" + (("" + $n.engine.build) -replace '\s+', ' ') + "``")
+              Note ("* Reply: ``" + $n.reply + "`` at " + [math]::Round([double]$n.timings.predicted_per_second, 1) + " tokens a second (the proven engine: " + [math]::Round([double]$t.predicted_per_second, 1) + ")")
+              if ($n.error) { Note ("* Error: " + $n.error) }
+            }
+            if (-not $proved) { Write-Output "::warning::the installed app's newer engine did not pass its self-test; the app goes back to the proven engine by itself" }
+          } else { Note "### The installed app carries the proven engine alone" }
 
       # 6.4: the owner's words (24 October 2026), "Ingenium keeps on crashing before opening on my windows laptop". The
       # self-test above never opens the window; this opens the installed app as a person does and waits for its page to
@@ -503,6 +578,9 @@ jobs:
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) { Write-Output "::error::Inno Setup is missing"; exit 1 }
           Note "### The Full, Gift and Demo editions, each an app of its own"
+          # 8.67: the newer engine, beside the proven one, when the build proved it
+          $nx = Join-Path $env:RUNNER_TEMP 'engine-next\windows-x64'
+          $nextDef = @(); if (Test-Path (Join-Path $nx 'llama-server.exe')) { $nextDef = @("/DEngineNextDir=$nx") }
           foreach ($e in @(@{ k = 'full'; name = $env:APP_NAME; file = $env:APP_FILE; id = $env:APP_ID; pub = 'Ingenium-Full-Setup.exe' },
                            @{ k = 'gift'; name = $env:APP_NAME; file = 'IngeniumGift'; id = "$env:APP_ID.gift"; pub = 'Ingenium-Gift-Setup.exe' },
                            @{ k = 'demo'; name = $env:APP_NAME; file = 'IngeniumDemo'; id = "$env:APP_ID.demo"; pub = 'Ingenium-Demo-Setup.exe' })) {
@@ -551,7 +629,7 @@ jobs:
             & $iscc /Qp "/DAppName=$($e.name)" "/DAppFile=$($e.file)" "/DAppIdent=$id" `
               "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$w" `
               "/DSrcDir=$dir" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
-              "/DOutDir=$out" installer\Ingenium.iss
+              "/DOutDir=$out" @nextDef installer\Ingenium.iss
             if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer for $($e.name) could not be made"; exit 1 }
             $setup = Get-Item (Join-Path $out "$($e.file)-Setup.exe")
             $sha = (Get-FileHash (Join-Path $w 'ingenium.html') -Algorithm SHA256).Hash.ToLower()

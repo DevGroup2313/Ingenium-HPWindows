@@ -91,6 +91,7 @@ FinishedLabel=You will find [name] on the Desktop and in the Start menu. Your ch
 ; what the earlier ways of installing left in the same folder: the Python
 ; version's files, and an engine and program parts this version replaces
 Type: filesandordirs; Name: "{app}\engine"
+Type: filesandordirs; Name: "{app}\engine-next"
 Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\__pycache__"
 Type: filesandordirs; Name: "{app}\tools"
@@ -105,6 +106,10 @@ Type: files; Name: "{app}\engine_windows.json"
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#EngineDir}\*"; DestDir: "{app}\engine\windows-x64"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifdef EngineNextDir
+; 8.67: the newer engine beside the proven one, when the build proved it
+Source: "{#EngineNextDir}\*"; DestDir: "{app}\engine-next\windows-x64"; Flags: ignoreversion recursesubdirs createallsubdirs
+#endif
 Source: "{#RepoDir}\licences\*"; DestDir: "{app}\licences"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#RepoDir}\WINDOWS_README.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; the copy for a PC without internet: its models folder, beside this installer
@@ -123,6 +128,7 @@ Type: files; Name: "{app}\ingenium_crash.log"
 Type: files; Name: "{app}\ingenium_diag.txt"
 Type: filesandordirs; Name: "{app}\models"
 Type: filesandordirs; Name: "{app}\engine"
+Type: filesandordirs; Name: "{app}\engine-next"
 
 [Code]
 { Stops every program running from Folder: an engine left running would hold
