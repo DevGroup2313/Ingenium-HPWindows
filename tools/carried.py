@@ -82,11 +82,15 @@ def _block(page, ident):
     return re.search(r'<script\b([^>]*\sid="%s"[^>]*)>([^<]*)</script>' % re.escape(ident), page)
 
 
-def split(page, base=None):
-    """Every carried block out of the page. Returns the page and the files, in the order of the page's blocks."""
+def split(page, base=None, also=()):
+    """Every carried block out of the page. Returns the page and the files, in the order of the page's blocks.
+    also: the ids of other blocks to carry the same way, after those (Phaistos 3.61, 22 December 2026: its own copy of Clavis,
+    wb-clavis-page, which modules/r430.js fetches with ingFill before it reads it; with Clavis 207 inside it, the page alone would be
+    101,209,959 bytes, past make_phaistos.py's guard below GitHub's limit for one file)"""
     files = []
     ends = [m.group(1) for m in ENDS.finditer(page)]   # the blocks at the end of the page, in order, before any is taken
-    for ident in _carried_ids(page):
+    ids = _carried_ids(page)
+    for ident in ids + [a for a in also if a not in ids]:
         m = _block(page, ident)
         if not m:
             continue
