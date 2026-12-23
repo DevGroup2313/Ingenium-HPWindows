@@ -758,8 +758,8 @@ THE SOFTWARE.
     toned and made smaller for the web):
       textures: Clay Plaster, Clay Block Wall and Red Sandstone Pavement by
         Amal Kumar; Cracked Concrete Wall by Dimitrios Savva, with Rico
-        Cilliers; Brown Planks 03 and Dry Ground Rocks by Rob Tuytel; Palm
-        Bark, Forest Ground 06 and Leafy Grass by Charlotte Baglioni;
+        Cilliers; Brown Planks 03 and Dry Ground Rocks by Rob Tuytel;
+        Forest Ground 06 and Leafy Grass by Charlotte Baglioni;
       trees: Island Tree 01 and Island Tree 02 by Rob Tuytel and Rico
         Cilliers; Othonna Cerarioides and Searsia Burchellii by James Ray
         Cock and Jenelle van Heerden;
@@ -768,10 +768,45 @@ THE SOFTWARE.
         drift over a clear sky.
     CC0 asks for no credit; it is given all the same, with thanks.
 
+    The palms: "Realistic HD Date palm (16/78)" by PlantCatalog, on
+      Sketchfab, https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822
+      (PlantCatalog: https://sketchfab.com/PlantCatalog), under the
+      Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+      https://creativecommons.org/licenses/by/4.0/). It was changed: its
+      trunk made anew, round, after the model's own girth, and set to four
+      heights; its crown kept in three copies with fewer faces for the
+      distance (in the two farther copies each leaflet one flat, wider
+      piece); its pictures made smaller; and it sways in the wind. As its
+      author asks: This work is based on "Realistic HD Date palm (16/78)"
+      (https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822)
+      by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
+      CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+    The sky by Night, as it stood over Babylon about 575 BC:
+      the stars: each a star of the Yale Bright Star Catalogue, 5th revised
+        edition (D. Hoffleit and W. H. Warren Jr., 1991), as the
+        Harvard-Smithsonian Center for Astrophysics's Telescope Data Center
+        gives it (http://tdc-www.harvard.edu/catalogs/bsc5.html), each
+        moved to where it stood then;
+      the Milky Way: from NASA's Scientific Visualization Studio, "Deep
+        Star Maps 2020" (its Milky Way background), visualizations by Ernie
+        Wright (USRA), https://svs.gsfc.nasa.gov/4851, made from the
+        Hipparcos-2, Tycho-2 and Gaia Data Release 2 (ESA) star catalogues,
+        with help from the Yale Bright Star Catalogue, UCAC3 and XHIP;
+      the moon: from NASA's Scientific Visualization Studio, "CGI Moon
+        Kit", by Ernie Wright (USRA), with Noah Petro (NASA/GSFC),
+        https://svs.gsfc.nasa.gov/4720, its colour map made from the
+        Lunar Reconnaissance Orbiter Camera's wide-angle pictures (LROC,
+        NASA and Arizona State University).
+      NASA is acknowledged as the source, as NASA's media guidelines ask
+      (https://www.nasa.gov/nasa-brand-center/images-and-media/). All three
+      were changed: turned and set for the city's sky and made smaller.
+
 (Number 22 was added in 8.54, 17 December 2026, for the street of Babylon,
 and written anew in 8.61, 19 December 2026, for the whole city that took
-the street's place in 8.60. The city carries none of the street's head
-scans, bodies or passages.)
+the street's place in 8.60. The palms and the sky by Night were added in
+8.75, 23 December 2026, and Palm Bark, no longer carried, taken out. The
+city carries none of the street's head scans, bodies or passages.)
 
 23. The Quiet Screen's pictures made from the work of others (inside
     ingenium.html, and in each edition that carries the Quiet Screen):
