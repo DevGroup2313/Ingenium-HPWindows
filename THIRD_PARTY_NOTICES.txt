@@ -760,9 +760,8 @@ THE SOFTWARE.
         Amal Kumar; Cracked Concrete Wall by Dimitrios Savva, with Rico
         Cilliers; Brown Planks 03 and Dry Ground Rocks by Rob Tuytel;
         Forest Ground 06 and Leafy Grass by Charlotte Baglioni;
-      trees: Island Tree 01 and Island Tree 02 by Rob Tuytel and Rico
-        Cilliers; Othonna Cerarioides and Searsia Burchellii by James Ray
-        Cock and Jenelle van Heerden;
+      the bushes: Searsia Burchellii by James Ray Cock and Jenelle van
+        Heerden;
       the sky: Kloofendal 48d Partly Cloudy (Pure Sky) by Greg Zaal, its
         sky edited by Jarod Guest. Its clouds are cut from its blue and
         drift over a clear sky.
@@ -779,6 +778,40 @@ THE SOFTWARE.
       piece); its pictures made smaller; and it sways in the wind. As its
       author asks: This work is based on "Realistic HD Date palm (16/78)"
       (https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822)
+      by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
+      CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+    The trees of the Hanging Gardens: four models by PlantCatalog, on
+      Sketchfab (PlantCatalog: https://sketchfab.com/PlantCatalog), each
+      under the Creative Commons Attribution 4.0 International licence
+      (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/):
+        "Realistic HD French tamarisk (15/20)",
+          https://sketchfab.com/3d-models/realistic-hd-french-tamarisk-1520-8b947e2199d44b148238bb7d7b13961c
+        "Realistic HD French tamarisk (20/20)",
+          https://sketchfab.com/3d-models/realistic-hd-french-tamarisk-2020-22a1d762dbb048b6b8d2221d6635b298
+        "Realistic HD Lombardy poplar (2/75)",
+          https://sketchfab.com/3d-models/realistic-hd-lombardy-poplar-275-538e02e6536e431d8a0fc9b764a4157d
+        "Realistic HD Black poplar (2/105)",
+          https://sketchfab.com/3d-models/realistic-hd-black-poplar-2105-645ca858c68d4bd589fa1f274dc315f2
+      They were changed: each leaf or spray made a flat card of its own,
+      fewer of them drawn further off; their bark made lighter in three
+      levels; their leaf pictures set side by side in one picture for each
+      kind, made smaller and their colour turned a little; their heights
+      set for the city; and they sway in the wind. As their author asks:
+      This work is based on "Realistic HD French tamarisk (15/20)"
+      (https://sketchfab.com/3d-models/realistic-hd-french-tamarisk-1520-8b947e2199d44b148238bb7d7b13961c)
+      by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
+      CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+      This work is based on "Realistic HD French tamarisk (20/20)"
+      (https://sketchfab.com/3d-models/realistic-hd-french-tamarisk-2020-22a1d762dbb048b6b8d2221d6635b298)
+      by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
+      CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+      This work is based on "Realistic HD Lombardy poplar (2/75)"
+      (https://sketchfab.com/3d-models/realistic-hd-lombardy-poplar-275-538e02e6536e431d8a0fc9b764a4157d)
+      by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
+      CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+      This work is based on "Realistic HD Black poplar (2/105)"
+      (https://sketchfab.com/3d-models/realistic-hd-black-poplar-2105-645ca858c68d4bd589fa1f274dc315f2)
       by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under
       CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
@@ -806,7 +839,10 @@ THE SOFTWARE.
 and written anew in 8.61, 19 December 2026, for the whole city that took
 the street's place in 8.60. The palms and the sky by Night were added in
 8.75, 23 December 2026, and Palm Bark, no longer carried, taken out. The
-city carries none of the street's head scans, bodies or passages.)
+trees of the Hanging Gardens were added in 8.81, 24 December 2026, and
+Island Tree 01, Island Tree 02 and Othonna Cerarioides, no longer
+carried, taken out. The city carries none of the street's head scans,
+bodies or passages.)
 
 23. The Quiet Screen's pictures made from the work of others (inside
     ingenium.html, and in each edition that carries the Quiet Screen):
