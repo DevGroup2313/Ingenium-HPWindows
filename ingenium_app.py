@@ -589,6 +589,32 @@ def _relay_refuse(h, code, text, relay_error=False):
     h.wfile.write(data)
 
 
+# ---- 8.68: the limits a service sends with each answer travel back to the page (app_usage_868.py) ----
+_USAGE_LIM_868 = re.compile(r"^(?:anthropic-ratelimit-|anthropic-priority-|x-ratelimit-)[a-z0-9-]{1,60}$|^retry-after$")
+
+
+def _usage_limits_868(resp):
+    """The headers that say a key's limits (Anthropic's and OpenAI's own names), as one small JSON text; "" when there are none."""
+    hs = getattr(resp, "headers", None)
+    if hs is None:
+        return ""
+    out = {}
+    try:
+        items = list(hs.items())
+    except Exception:
+        return ""
+    for k, v in items:
+        k = str(k).strip().lower()
+        if len(out) >= 40 or not _USAGE_LIM_868.match(k):
+            continue
+        v = str(v).strip()
+        if v and len(v) <= 120 and all(32 <= ord(c) < 127 for c in v):
+            out[k] = v
+    if not out:
+        return ""
+    return json.dumps(out, separators=(",", ":"), ensure_ascii=True)
+
+
 def _relay_stream(h):
     try:
         if h.headers.get("X-Ingenium-Key") != _RELAY_SECRET:
@@ -627,6 +653,13 @@ def _relay_stream(h):
                 _hv = resp.headers.get(_hn) if getattr(resp, "headers", None) else None
                 if _hv and "\n" not in str(_hv) and "\r" not in str(_hv):
                     h.send_header("X-Upstream-" + _hn, str(_hv)[:200])
+        except Exception:
+            pass
+        # 8.68 (app_usage_868.py): the limits a service sends with each answer travel back to the page (X-Upstream-Limits)
+        try:
+            _lim = _usage_limits_868(resp)
+            if _lim:
+                h.send_header("X-Upstream-Limits", _lim)
         except Exception:
             pass
         h.send_header("Cache-Control", "no-store")
@@ -6994,6 +7027,87 @@ def _engine_build_of(d):
         return "unknown (%s: %s)" % (type(e).__name__, e)
 
 
+# ---- 8.67: the newer engine also opens a model the proven engine refuses (app_engine4_867.py) ----
+_ENGINE_PROVEN_FAILED = set()                     # model files the proven engine refused for a reason the newer engine can answer
+# what the proven engine says when a file is newer than it: a design, tokenizer, tensor, setting or eyes it does not know
+_ENGINE_NEWER_CAN = re.compile(r"unknown model architecture|unknown pre-tokenizer|error loading model vocabulary|wrong number of tensors"
+                               r"|missing tensor|tensor '[^']*' has wrong shape|key not found in model|unknown projector type"
+                               r"|failed to load multimodal model|failed to load CLIP model", re.I)
+# never for these: the newer engine would fail the same way
+_ENGINE_NOT_NEWER = re.compile(r"out of memory|failed to allocate|unable to allocate|cannot allocate|bad_alloc|ErrorOutOfDeviceMemory"
+                               r"|not within the file bounds|file is truncated|unexpectedly reached end of file|invalid magic|failed to read magic",
+                               re.I)
+
+
+def _engine_newer_lists(path):
+    """Whether the newer engine is here, may be used, and lists this model's kind."""
+    nd = _engine_next_dir()
+    if not nd or _ENGINE_USE["forced"] or _engine_choice_get() == "proven":
+        return False
+    arch, nxt = _gguf_arch(path), _engine_archs(nd)
+    return bool(arch and (not nxt or arch in nxt))
+
+
+_engine_reader_867 = _engine_reader
+
+
+def _engine_reader(proc):
+    """As before; and the engine's process is marked when its last line has been read (the status waits for that)."""
+    ev = threading.Event()
+    try:
+        proc._ing_read_done = ev
+    except Exception:
+        pass
+    try:
+        _engine_reader_867(proc)
+    finally:
+        ev.set()
+
+
+_engine_pick_next_867 = _engine_pick_next
+
+
+def _engine_pick_next(path):
+    """As before; and a model the proven engine refused starts on the newer engine (unless that one has refused it too)."""
+    if path in _ENGINE_PROVEN_FAILED and path not in _ENGINE_NEXT_FAILED and _engine_newer_lists(path):
+        return True
+    return _engine_pick_next_867(path)
+
+
+_engine_status_867 = _engine_status
+
+
+def _engine_status():
+    """As before; and when the proven engine refuses a model only for being newer than it, the newer engine opens it at once."""
+    try:
+        with _ENGINE_LOCK:
+            p, state, args, gpu, mid = _ENGINE["proc"], _ENGINE["state"], _ENGINE["args"], _ENGINE["gpu"], _ENGINE["model_id"]
+        if p is not None and p.poll() is not None and state == "loading":
+            # the engine has just stopped while loading: its last lines may still be on their way to the log, so wait (a second at
+            # most) until its reader has read them all before reading why; the fallbacks after this one read the same, whole log
+            ev = getattr(p, "_ing_read_done", None)
+            if ev is not None:
+                ev.wait(1.0)
+            else:
+                time.sleep(0.1)
+        with _ENGINE_LOCK:
+            whole = "\n".join(_ENGINE["log"])
+        if (p is not None and p.poll() is not None and state == "loading" and _ENGINE_KIND[0] == "proven" and args
+                and args[0] not in _ENGINE_PROVEN_FAILED and args[0] not in _ENGINE_NEXT_FAILED
+                and _ENGINE_NEWER_CAN.search(whole) and not _ENGINE_NOT_NEWER.search(whole) and _engine_newer_lists(args[0])):
+            _ENGINE_PROVEN_FAILED.add(args[0])
+            log_problem("engine: the proven engine could not open %s; the newer engine opens it" % os.path.basename(args[0]))
+            proc, port2, _a = _engine_launch(args[0], args[1], args[2], bool(gpu), args[3] if len(args) > 3 else None)
+            note = "This model is newer than the proven engine, so the newer engine runs it."
+            with _ENGINE_LOCK:
+                if _ENGINE["proc"] is p:
+                    _ENGINE.update(proc=proc, port=port2, state="loading", log=[], note=note, started=time.time())
+            return {"state": "loading", "port": port2, "model_id": mid, "log": [], "seconds": 0.0, "note": note, "engine_kind": "newer"}
+    except Exception:
+        log_problem("engine: the move to the newer engine failed", sys.exc_info())
+    return _engine_status_867()
+
+
 # ---------------------------------------------------------------------------
 # R74: sharing this computer's models with the person's other devices.
 #
@@ -10733,14 +10847,28 @@ _TOOLS_847 = {
         "mac-arm64": ("5.3.1", "https://download.blender.org/release/Blender5.3/blender-5.3.1-macos-arm64.dmg", 359925342,
                       "06033f8b57a87dc29cd93ad0046cb9b8aabfdcc7f03414bf31d652670da7288f"),
         # Blender publishes no Intel Mac build after 4.5 (the lists of 5.0 to 5.3 hold Apple silicon builds only)
-        "mac-x64": ("4.5.9", "https://download.blender.org/release/Blender4.5/blender-4.5.9-macos-x64.dmg", 335828094,
-                    "00c8a433504291374bfa045c0c2d708a779f8abc8400b4718fdd11c117486fa4"),
+        "mac-x64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-x64.dmg", 339781312,
+                    "3a63826aa6611f00cfbd1dd6d5861af3c59559a45a7c233c53777b10924dee35"),  # 8.66: 4.5.18, as Blender 4.5 LTS
         "win-x64": ("5.3.1", "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.zip", 425321584,
                     "7545c1e6e505297e8ba63d2cd6939daeba6c90c91946a8f6b7ef741e334b8005"),
         "win-arm64": ("5.3.1", "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-arm64.zip", 302497994,
                       "0519b2b280885396e6a509defa1262b43216243bc89a10c0b6c0c6959a61fbc2"),
         "linux-x64": ("5.3.1", "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz", 405880728,
                       "32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe")}},
+    # 8.66: Blender 4.5 LTS, its own copy beside Blender 5.3 (her words, 21 December 2026: "the version the Citadelle was made
+    # with"); its newest release, 4.5.18 (15 December 2026), read on 21 December 2026 from
+    # download.blender.org/release/Blender4.5/blender-4.5.18.sha256, the sizes from the list of that folder
+    "blender45": {"name": "Blender 4.5 LTS", "hosts": ("download.blender.org",), "builds": {
+        "mac-arm64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-arm64.dmg", 311549057,
+                      "b3d17097e7ae8550183897d4a7455cabb96cfb4dfe9c377d7a9085d23c6cf507"),
+        "mac-x64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-macos-x64.dmg", 339781312,
+                    "3a63826aa6611f00cfbd1dd6d5861af3c59559a45a7c233c53777b10924dee35"),
+        "win-x64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-x64.zip", 398359975,
+                    "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34"),
+        "win-arm64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-arm64.zip", 254451863,
+                      "a714ee15dfb68b67a7bbec837229e00952a562a2e1446bfd153b09673db273d9"),
+        "linux-x64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz", 377791068,
+                      "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad")}},
     "mpfb": {"name": "MPFB", "needs": "blender", "hosts": ("extensions.blender.org",), "builds": {
         "any": ("2.0.18", "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"
                           "/add-on-mpfb-v2.0.18.zip", 45956992, "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad")}},
@@ -10866,10 +10994,22 @@ def _tools_quiet_847(low=False):
     return {}
 
 
-def _tools_blender_env_847():
-    """Every Blender the app starts keeps its settings and add-ons in the app's own folder (never those of a Blender she installed)."""
+def _tools_rec_866(tid):
+    """8.66: the Blender a key means, as (the tool whose copy it is, its record). Blender 4.5 LTS is its own copy, except on an Intel
+    Mac, where the Blender above is already 4.5 LTS (Blender makes no newer build for one): there both keys mean that one copy."""
+    kept = _tools_kept_847()
+    if tid == "blender45" and "blender45" not in kept and _tools_plat_847() == "mac-x64":
+        b = kept.get("blender")
+        if b and str(b.get("version", "")).startswith("4.5"):
+            return "blender", b
+    return tid, kept.get(tid)
+
+
+def _tools_blender_env_847(tid="blender"):
+    """Every Blender the app starts keeps its settings and add-ons in the app's own folder (never those of a Blender she installed);
+    8.66: Blender 4.5 LTS in a folder of its own (blender45/user), so the two Blenders never read each other's settings."""
     env = dict(os.environ)
-    user = _tools_dir_847() / "blender" / "user"
+    user = _tools_dir_847() / ("blender45" if tid == "blender45" else "blender") / "user"
     user.mkdir(parents=True, exist_ok=True)
     env["BLENDER_USER_RESOURCES"] = str(user)
     for k in ("PYTHONHOME", "PYTHONPATH"):
@@ -10899,6 +11039,8 @@ def _tools_state_847():
                 g = _TOOLS_GETS_847.get(tid)
                 if g and not g["done"]:
                     e["getting"] = {"stage": g["stage"], "pct": g["pct"]}
+            if tid == "blender45" and plat == "mac-x64":
+                e["same"] = "blender"   # 8.66: Blender above is 4.5 LTS on an Intel Mac; one copy serves both
             tools[tid] = e
         return {"ok": True, "platform": plat, "computer": _tools_computer_847(), "tools": tools,
                 "jobs": _tools_read_847("opes_log.json", [])[:12]}
@@ -10916,6 +11058,9 @@ def _tools_get_847(tid):
     b = t["builds"].get(plat) or t["builds"].get("any")
     if not b:
         return {"ok": False, "why": "its makers publish no copy for this computer"}
+    if tid == "blender45" and plat == "mac-x64":
+        return {"ok": False, "why": "on this Mac, Blender above is already 4.5 LTS (Blender makes no newer build for an Intel Mac), "
+                                    "so one copy serves both: get Blender above"}
     if t.get("needs") and t["needs"] not in _tools_kept_847():
         return {"ok": False, "why": "%s is needed first: get it, then this" % _TOOLS_847[t["needs"]]["name"]}
     with _TOOLS_LOCK_847:
@@ -11003,7 +11148,7 @@ def _tools_listed_847(tid, b):
     version, url, size, sha = b
     name = url.rsplit("/", 1)[1]
     try:
-        if tid == "blender":
+        if tid in ("blender", "blender45"):
             text = _tools_small_get_847(url.rsplit("/", 1)[0] + "/blender-%s.sha256" % version).decode("utf-8", "replace")
             for line in text.splitlines():
                 parts = line.split()
@@ -11118,7 +11263,7 @@ def _tools_unpack_847(tid, version, plat, part, root, say):
     """Blender unpacked into its own folder and tried; MPFB added to the Blender kept here."""
     if tid == "mpfb":
         return _tools_mpfb_847(part, root, say)
-    dest = root / "blender" / version
+    dest = root / ("blender45" if tid == "blender45" else "blender") / version
     if dest.exists():
         shutil.rmtree(str(dest))
     dest.mkdir(parents=True)
@@ -11131,7 +11276,7 @@ def _tools_unpack_847(tid, version, plat, part, root, say):
         else:
             exe = _tools_untar_847(part, dest, say)
         say(stage="Trying it", pct=97)
-        r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=300, env=_tools_blender_env_847(),
+        r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=300, env=_tools_blender_env_847(tid),
                            **_tools_quiet_847())
         out = (r.stdout or "").strip().splitlines()
         first = out[0].strip() if out else ""
@@ -11257,17 +11402,17 @@ def _tools_open_847(tid):
     tid = str(tid or "")
     if tid not in _TOOLS_847:
         return {"ok": False, "why": "Opes does not know that tool"}
-    b = _tools_kept_847().get("blender")
+    use, b = _tools_rec_866("blender45" if tid == "blender45" else "blender")
     if not b:
-        return {"ok": False, "why": "Blender is not kept on this computer yet"}
+        return {"ok": False, "why": ("Blender 4.5 LTS" if tid == "blender45" else "Blender") + " is not kept on this computer yet"}
     try:
         exe = b["exe"]
         if sys.platform.startswith("win"):
             launcher = os.path.join(os.path.dirname(exe), "blender-launcher.exe")   # Blender's own, with no console window
-            subprocess.Popen([launcher if os.path.isfile(launcher) else exe], env=_tools_blender_env_847(), close_fds=True,
+            subprocess.Popen([launcher if os.path.isfile(launcher) else exe], env=_tools_blender_env_847(use), close_fds=True,
                              creationflags=0x00000008 | 0x00000200)
         else:
-            subprocess.Popen([exe], env=_tools_blender_env_847(), close_fds=True, start_new_session=True,
+            subprocess.Popen([exe], env=_tools_blender_env_847(use), close_fds=True, start_new_session=True,
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"ok": True}
     except Exception as e:
@@ -11284,7 +11429,7 @@ def _tools_remove_847(tid):
         return {"ok": False, "why": "Opes does not know that tool"}
     _tools_cancel_847(tid)
     root = _tools_dir_847()
-    folder = root / "blender" if tid == "blender" else root / "blender" / "user" / "extensions" / "user_default" / "mpfb"
+    folder = root / "blender45" if tid == "blender45" else root / "blender" if tid == "blender" else root / "blender" / "user" / "extensions" / "user_default" / "mpfb"
     try:
         if folder.exists():
             shutil.rmtree(str(folder))
@@ -11317,9 +11462,10 @@ def _tools_ask_blend_847(win):
 
 def _tools_render_847(win, opts):
     try:
-        b = _tools_kept_847().get("blender")
+        want = "blender45" if isinstance(opts, dict) and opts.get("tool") == "blender45" else "blender"
+        use, b = _tools_rec_866(want)
         if not b:
-            return {"ok": False, "why": "Blender is not kept on this computer yet"}
+            return {"ok": False, "why": ("Blender 4.5 LTS" if want == "blender45" else "Blender") + " is not kept on this computer yet"}
         q = "look" if isinstance(opts, dict) and opts.get("quality") == "look" else "final"
         with _TOOLS_LOCK_847:
             if any(not j["done"] for j in _TOOLS_RUNS_847.values()):
@@ -11342,7 +11488,7 @@ def _tools_render_847(win, opts):
             cmd = ["/usr/bin/nice", "-n", "8"] + cmd   # the app stays quick while Blender works
         jid = "r%d" % int(time.time() * 1000)
         j = {"n": 0, "N": 0, "line": "Opening the scene", "done": False, "ok": False, "out": "", "why": "", "proc": None,
-             "name": stem, "q": q, "stopped": False}
+             "name": stem, "q": q, "stopped": False, "use": use, "ver": str(b.get("version", ""))}
         with _TOOLS_LOCK_847:
             _TOOLS_RUNS_847[jid] = j
         threading.Thread(target=_tools_render_run_847, args=(j, cmd), name="opes-render", daemon=True).start()
@@ -11358,7 +11504,7 @@ def _tools_render_run_847(j, cmd):
             j.update(kw)
     try:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             env=_tools_blender_env_847(), **_tools_quiet_847(low=True))
+                             env=_tools_blender_env_847(j.get("use", "blender")), **_tools_quiet_847(low=True))
         say(proc=p)
         tail = []
         for raw in p.stdout:
@@ -11381,7 +11527,7 @@ def _tools_render_run_847(j, cmd):
             say(done=True, ok=False, why="stopped", line="Stopped")
         elif rc == 0 and j["out"] and os.path.isfile(j["out"]):
             say(done=True, ok=True, line="Done: " + os.path.basename(j["out"]))
-            _tools_log_847("Rendered %s" % j["name"], "%s, kept beside the scene: %s"
+            _tools_log_847("Rendered %s" % j["name"] + (" with Blender %s" % j["ver"] if j.get("ver") else ""), "%s, kept beside the scene: %s"
                            % ("A quick look" if j["q"] == "look" else "The final picture", _tools_where_847(j["out"])))
         else:
             why = next((x for x in reversed(tail) if "rror" in x), "") or ("Blender stopped (%s)" % rc)
@@ -17232,7 +17378,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "8.65"  # ING-SELF-RELEASE
+_SELF_RELEASE = "8.89"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"

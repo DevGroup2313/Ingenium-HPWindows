@@ -1,21 +1,22 @@
 Ingenium
-Version: 8.64 (21 December 2026)
+Version: 8.89 (25 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below, with the files it names beside it (carried-*.txt), is the app itself. The Windows apps built from this repository carry it whole again (tools/carried.py puts each file back in its place, checked by its length and fingerprint), with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  7fb6f2ee6d868ebc60248a6330894c2885848e3772de19bab805ed5594b57910  ingenium.html (63146905 bytes)
-  859d3a1fe220ccdc6850b7f7228d14dd0f8f44760f08f87687b26457a40ce462  carried-ing-builtin-forge.txt (14566788 bytes)
-  41a5af003a7d5062172ceb7f74b1e1fb625bcb1364ce3ed273e0163ba05a5dc3  carried-ing-builtin-inkwell.txt (1969212 bytes)
-  b1217ad74c952b2b340d74b1ddb911b21806efab5574caad02856ddb038e10d4  carried-ing-builtin-cd.txt (31821556 bytes)
-  736ba3c865f8feb6cc6b2236db19e1fc0873d82a870b82a591ee8b492da00f50  carried-ing-builtin-lakay.txt (1224408 bytes)
-  eae09826bbf4ec637809bd12f3583664fbb348d338c7c9789a341d243df2f9e0  carried-ing-builtin-clavis.txt (16533236 bytes)
-  5c4be2a4ec29b6905a5141a7a6eec611f7704b17ca064a3f2deec08ec63825fc  carried-ing-builtin-phaistos.1.txt (90000000 bytes)
-  db007b7303bacd00f1fba16f8ea01c77005aae5a071b8d5e3e7aa10163ebee0a  carried-ing-builtin-phaistos.2.txt (34697120 bytes)
+  55bf6aff99d78e93f84f6f3bb585ac6f91544ce898eb1f9fe8b73ad7b4524d3d  ingenium.html (72021715 bytes)
+  93e21bf6194b5375c8da07b8a3d35ad2b823e37631e4763802c66976a6129727  carried-ing-builtin-forge.txt (16275768 bytes)
+  e019c66f3dfe221ce12752418dc9a57830d1238807531402e1a40dc350a23cb3  carried-ing-builtin-inkwell.txt (2120360 bytes)
+  74cbae29559695086c6270132a20b92b74752a27e84c37278be58544dc957c65  carried-ing-builtin-cd.txt (33193056 bytes)
+  c803a2d38ede377e856b1e4eb666b6439279ab3954ebadbbe27d7cd8e62c93d5  carried-ing-builtin-lakay.txt (1309684 bytes)
+  a81e550a58349b7d86e7d009e3f6fd4b64e6140b090435d14e6986f643481563  carried-ing-builtin-clavis.txt (17871784 bytes)
+  5aa0796c46c819f8b52212df9bc7c1c7a70ffcaa804d7f48442be191f9b324fd  carried-ing-builtin-phaistos.1.txt (90000000 bytes)
+  b7a44cca5f227c90fd7d515fd181ac35c24fc2a75c63b86ff21629a769e86eeb  carried-ing-builtin-phaistos.2.txt (45112856 bytes)
   116772b358f6e6f7e7f9708f9aefb4f09a18aff4f5b9dcbfa0ac903c55356dee  carried-ing-builtin-nexus.txt (499756 bytes)
-  1b7c830bb92ca451d68400809e52bc467492f1d274a4df23ed7ce23c55cd6d43  carried-ing-scene-babylon.txt (26430188 bytes)
-  16e575d6fb2d28f4f381ff4b4cabc6d65387cd99bc6fb3b397c0832769c8fcdd  carried-ing-demo-cd.txt (5962740 bytes)
-  dcd8d8fcdd7eba38607a48ea7f17a4ca1108e6ced1fdc6796c74dabb6b33b55c  carried-ing-demo-forge.txt (143936 bytes)
+  00cdf6d1e85cbe429c203063ea604c1b427f47fc25a5912f435350ac819f7283  carried-ing-scene-babylon.txt (26522140 bytes)
+  5d742a96783cedcb6e5071629097d3b9e16053497a2b5f3b895ae037b954fff4  carried-ing-demo-cd.txt (5963788 bytes)
+  08917379419922725334bc3d90a46527477ec575edcc26f05b4742a3d4e3dd27  carried-ing-demo-forge.txt (142884 bytes)
   647b08ddbe8d0bb3b281dd91af71c44ecb7106101c30b5492dce0af6e509de3d  carried-ing-scene-qsc-flowers.txt (1406779 bytes)
-  04aa50a35ad4352ab3b4984e47cbd61f057d2a132a811a5c0c43b6000c342f83  ingenium.html made whole again (288400655 bytes): the page inside the apps, before their build number is stamped in
+  10625d8903e439ca89fef04818877d4e6aa46b82853c2f65b87e17c369341061  carried-ing-scene-citadelle.txt (1322381 bytes)
+  24a4da72fe9431fc8af666ab65e0c3cd87a49f323e2cdad231034564dbfaad54  ingenium.html made whole again (313760758 bytes): the page inside the apps, before their build number is stamped in

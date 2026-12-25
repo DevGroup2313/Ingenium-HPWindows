@@ -3,5 +3,13 @@
   "tag": "b11321",
   "asset": "llama-b11321-bin-win-vulkan-x64.zip",
   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b11321/llama-b11321-bin-win-vulkan-x64.zip",
-  "sha256": "35ee023c2007e65a93f8c9aaa54c846eaadf97adff4332c7ea50a96720f4b2ef"
+  "sha256": "35ee023c2007e65a93f8c9aaa54c846eaadf97adff4332c7ea50a96720f4b2ef",
+  "newer": {
+    "tag": "b13581",
+    "commit": "50283ac",
+    "asset": "llama-b13581-bin-win-vulkan-x64.zip",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13581/llama-b13581-bin-win-vulkan-x64.zip",
+    "sha256": "da43d4ff72e94c50e95e4f3289d83373345602b4fa243a5792e20483c4ce5109",
+    "why": "8.67: reads LFM3 (lfm3) and MiniCPM5 15B (minicpm5_moe), which b11321 cannot; used only for those kinds, or by her choice, and only when its check answers"
+  }
 }

@@ -82,11 +82,32 @@ def _block(page, ident):
     return re.search(r'<script\b([^>]*\sid="%s"[^>]*)>([^<]*)</script>' % re.escape(ident), page)
 
 
-def split(page, base=None):
-    """Every carried block out of the page. Returns the page and the files, in the order of the page's blocks."""
+def library(folder, name):
+    """8.77 (23 December 2026): an app's compressed page in Ingenium's library (apps/builtin/<key>.html.gz), as one file or, when it is
+    longer than LIMIT, in parts beside each other: <name>.1, <name>.2 and on, joined in order (apps/update_builtin.py writes them so).
+    Phaistos 3.69's was one file of 101,314,105 bytes, 96.6 per cent of GitHub's limit for one file, and GitHub warned at the push.
+    Returns the bytes, or None when neither form is there. The caller checks them, as before, against builtin.json."""
+    path = os.path.join(folder, name)
+    if os.path.isfile(path):
+        if os.path.isfile(path + ".1"):
+            raise SystemExit("carried: %s is in %s both whole and in parts; keep one form" % (name, folder))
+        return open(path, "rb").read()
+    parts, i = [], 1
+    while os.path.isfile("%s.%d" % (path, i)):
+        parts.append(open("%s.%d" % (path, i), "rb").read())
+        i += 1
+    return b"".join(parts) if parts else None
+
+
+def split(page, base=None, also=()):
+    """Every carried block out of the page. Returns the page and the files, in the order of the page's blocks.
+    also: the ids of other blocks to carry the same way, after those (Phaistos 3.61, 22 December 2026: its own copy of Clavis,
+    wb-clavis-page, which modules/r430.js fetches with ingFill before it reads it; with Clavis 207 inside it, the page alone would be
+    101,209,959 bytes, past make_phaistos.py's guard below GitHub's limit for one file)"""
     files = []
     ends = [m.group(1) for m in ENDS.finditer(page)]   # the blocks at the end of the page, in order, before any is taken
-    for ident in _carried_ids(page):
+    ids = _carried_ids(page)
+    for ident in ids + [a for a in also if a not in ids]:
         m = _block(page, ident)
         if not m:
             continue
@@ -100,10 +121,11 @@ def split(page, base=None):
                 raise SystemExit("carried: %s names the file it is made from and holds a text too; nothing was split" % ident)
             if base is None:
                 raise SystemExit("carried: %s is made from %s, and no folder was given to find it" % (ident, src))
-            path = os.path.join(base, os.path.basename(src))
-            if not os.path.isfile(path):
+            data = library(base, os.path.basename(src))   # 8.77: one file, or its parts
+            if data is None:
                 raise SystemExit("carried: %s is made from %s, which is not in %s" % (ident, src, base))
-            body = base64.b64encode(open(path, "rb").read()).decode("ascii")
+            body = base64.b64encode(data).decode("ascii")
+            data = None
             attrs, where = _strip(attrs, "data-carried-from"), "end"
         elif _attr(attrs, "data-defer") == "#" + TAIL + ident:
             # carried at the end of the page (tail.py): the place must be exactly as tail.py writes it, so it can be written again

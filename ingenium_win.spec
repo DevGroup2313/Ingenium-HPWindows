@@ -98,6 +98,10 @@ elif os.path.isfile(os.path.join(SPECPATH, 'engine', 'windows-x64.zip')):
     _own.append((os.path.join('engine', 'windows-x64.zip'), 'engine'))
 else:
     print('ingenium: no engine/windows-x64.zip; the app is built without its native engine')
+# 8.67: the newer engine (engine-next/windows-x64.zip, packed and proved by the build), beside the proven one in the one-file app;
+# for the folder build the installer places it beside the program, as it does the proven one
+if not ONEDIR and os.path.isfile(os.path.join(SPECPATH, 'engine-next', 'windows-x64.zip')):
+    _own.append((os.path.join('engine-next', 'windows-x64.zip'), 'engine-next'))
 
 extra_datas = []
 extra_binaries = []
