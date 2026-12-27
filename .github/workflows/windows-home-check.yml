@@ -18,6 +18,8 @@
 # 6.7.1: Ingenium's page is loaded again when its process ends, Windows ending the session counts as a run that finished,
 # and the stored work stays where it is unless the page did not come up twice (.github/diag/care_check.ps1).
 # It publishes nothing.
+# 27 December 2026: for Ingenium alone. The Forge's part moved to The Forge's own repository (Forge-windows, the same check),
+# at the owner's rule that each app stands on its own and that a check of one app lives in that app's own repository.
 name: Windows, as on a laptop at home
 
 on:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [ingenium, forge]
+        app: [ingenium]
         os: [windows-2025, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
@@ -71,14 +73,12 @@ jobs:
         run: |
           $dl = Join-Path $env:USERPROFILE 'Downloads'
           New-Item -ItemType Directory -Force $dl | Out-Null
-          if ('${{ matrix.app }}' -eq 'ingenium') { $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/latest/Ingenium-Setup.exe"; $name = 'Ingenium-Setup.exe' }
-          else { $url = 'https://github.com/DevGroup2313/Forge-windows/releases/download/the-forge-windows/The-Forge-Windows-Setup.exe'; $name = 'The-Forge-Windows-Setup.exe' }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/latest/Ingenium-Setup.exe"; $name = 'Ingenium-Setup.exe'
           $f = Join-Path $dl $name
           try { Invoke-WebRequest -Uri $url -OutFile $f -MaximumRetryCount 4 -RetryIntervalSec 5 }
           catch {
             "Plain download refused ($($_.Exception.Message)); asking with the build's key"
-            if ('${{ matrix.app }}' -eq 'ingenium') { gh release download latest -R $env:GITHUB_REPOSITORY -p $name -D $dl --clobber }
-            else { gh release download the-forge-windows -R DevGroup2313/Forge-windows -p $name -D $dl --clobber }
+            gh release download latest -R $env:GITHUB_REPOSITORY -p $name -D $dl --clobber
           }
           if (-not (Test-Path $f)) { Write-Error "The installer could not be downloaded."; exit 1 }
           # the mark of the web, as Edge or Chrome leaves on a download
@@ -97,8 +97,7 @@ jobs:
           if (-not $p.WaitForExit(600000)) { "The installer had not finished after 10 minutes."; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
           "Installer exit code: $($p.ExitCode)"
           Start-Sleep -Seconds 30
-          if ('${{ matrix.app }}' -eq 'ingenium') { $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ingenium'; $exe = Join-Path $dir 'Ingenium.exe'; $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Ingenium.lnk' }
-          else { $dir = Join-Path $env:LOCALAPPDATA 'Programs\The Forge'; $exe = Join-Path $dir 'The Forge.exe'; $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'The Forge.lnk' }
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ingenium'; $exe = Join-Path $dir 'Ingenium.exe'; $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Ingenium.lnk'
           $ws = New-Object -ComObject WScript.Shell
           $target = ''
           if (Test-Path $lnk) { $target = $ws.CreateShortcut($lnk).TargetPath }
@@ -114,8 +113,7 @@ jobs:
       - name: Open it from its Start menu entry, twice, and read what it wrote
         run: |
           function ReadText([string]$path) { try { $fs = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite'); try { (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() } } catch { '' } }
-          if ('${{ matrix.app }}' -eq 'ingenium') { $logs = @((Join-Path $env:DIR 'ingenium_crash.log'), (Join-Path $env:DIR 'ingenium_diag.txt'), (Join-Path $env:USERPROFILE 'ingenium_crash.log')); $name = 'Ingenium'; $ready = 'load: verified, page booted|load: page answered but NOT verified|load: probe could not reach' }
-          else { $logs = @((Join-Path $env:LOCALAPPDATA 'TheForge\the_forge_crash.log')); $name = 'The Forge'; $ready = 'start: page (NOT )?ready' }
+          $logs = @((Join-Path $env:DIR 'ingenium_crash.log'), (Join-Path $env:DIR 'ingenium_diag.txt'), (Join-Path $env:USERPROFILE 'ingenium_crash.log')); $name = 'Ingenium'; $ready = 'load: verified, page booted|load: page answered but NOT verified|load: probe could not reach'
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # the first start from the Start menu, watched for Not responding as it goes
           $first = Join-Path $env:RUNNER_TEMP "hang-first-${{ matrix.app }}.json"
@@ -177,7 +175,6 @@ jobs:
           Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($env:DIR) } | Stop-Process -Force -ErrorAction SilentlyContinue
 
       - name: Inside Ingenium's window, asked of its web view (remote debugging, a check only)
-        if: matrix.app == 'ingenium'
         # a check only: it may not hold up the rest (on Windows Server 2022 it once ran until the job's time was up)
         timeout-minutes: 20
         continue-on-error: true
@@ -201,7 +198,6 @@ jobs:
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
       - name: When the page's process stops, and when Windows ends the session (6.7.1)
-        if: matrix.app == 'ingenium'
         timeout-minutes: 20
         run: pwsh -NoProfile -File .github/diag/care_check.ps1 $env:DIR $env:EXE $env:RUNNER_TEMP
 
