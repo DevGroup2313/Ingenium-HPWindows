@@ -18,6 +18,8 @@
 # 6.7.1: Ingenium's page is loaded again when its process ends, Windows ending the session counts as a run that finished,
 # and the stored work stays where it is unless the page did not come up twice (.github/diag/care_check.ps1).
 # It publishes nothing.
+# 27 December 2026: for Ingenium alone. The Forge's part moved to The Forge's own repository (Forge-windows, the same check),
+# at the owner's rule that each app stands on its own and that a check of one app lives in that app's own repository.
 name: Windows, as on a laptop at home
 
 on:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [ingenium, forge]
+        app: [ingenium]
         os: [windows-2025, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
