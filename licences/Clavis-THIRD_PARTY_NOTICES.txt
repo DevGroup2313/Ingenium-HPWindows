@@ -939,12 +939,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). It was
        changed: its wing beat was made gentler, and the bird was rendered
        from fifteen views as grey pictures, which are all that is carried.
-    b. "Mt Nimrod Scenic Reserve - Waterfall on Nimrod Stream (video).webm"
-       by David Nind (2025), on Wikimedia Commons, given to the public
-       domain under the Creative Commons CC0 1.0 dedication:
-       https://commons.wikimedia.org/wiki/File:Mt_Nimrod_Scenic_Reserve_-_Waterfall_on_Nimrod_Stream_(video).webm
-       Only its water, as grey frames, is carried, laid over the falls of
-       the elven valley. CC0 asks for no credit; it is given all the same.
+    b. The filmed waterfalls of the elven valley and of Velaris (build 212),
+       with the cliffs behind the two great falls and the forest at the
+       foot of Velaris's fall. Each film was changed for this use: held
+       steady, cut out, made into a loop, coloured for the hour, turned
+       round or straightened, and laid into a rendered landscape; only grey
+       frames of its water and pictures of its rock are carried.
+       "Yosemite Upper Falls high flow Yosemite CA 2023-07-13 14-42-17 1.webm"
+       by G. Edward Johnson, on Wikimedia Commons,
+       https://commons.wikimedia.org/wiki/File:Yosemite_Upper_Falls_high_flow_Yosemite_CA_2023-07-13_14-42-17_1.webm
+       under the Creative Commons Attribution 4.0 International licence
+       (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/): the great
+       fall of the elven valley and its cliff.
+       "Bridalveil Falls from Valley View Yosemite CA 2023-07-13 18-05-30 1.webm"
+       by G. Edward Johnson, on Wikimedia Commons,
+       https://commons.wikimedia.org/wiki/File:Bridalveil_Falls_from_Valley_View_Yosemite_CA_2023-07-13_18-05-30_1.webm
+       under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): the
+       fall of Velaris, its cliff and its forest, and the elven valley's
+       fall on the right.
+       "Falls Straight On" (Deer Creek Falls), NPS Video: Blum, Wells, and
+       Wang, Grand Canyon National Park,
+       https://www.nps.gov/media/video/view.htm?id=46D6B336-AA98-49FB-B7F8-D238C47D12F9
+       a work of the U.S. National Park Service: the elven valley's fall on
+       the left. These makers do not endorse this work.
+       The rendered landscapes of the elven valley, of Velaris and of the
+       quiet scenes' lake: their rocks, trees, plants and building materials
+       are photo scans by the makers of Poly Haven, https://polyhaven.com,
+       CC0 1.0; Velaris's snowy mountains are measured ground from the U.S.
+       Geological Survey's 3D Elevation Program (public domain), read from
+       the Terrain Tiles set, then turned, mirrored and scaled, so that they
+       are no known place. The full moon of the quiet scenes: NASA's
+       Scientific Visualization Studio, CGI Moon Kit,
+       https://svs.gsfc.nasa.gov/4720 (public domain); NASA does not
+       endorse this work.
     c. The ground of the Citadelle's mountain, from NASA's Shuttle Radar
        Topography Mission (SRTM) at one arc second, in the public domain,
        read from the tile N19W073 as served by the Terrain Tiles set on
