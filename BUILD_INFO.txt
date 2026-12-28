@@ -1,11 +1,11 @@
 Ingenium
-Version: 8.95 (27 December 2026)
+Version: 8.96 (28 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below, with the files it names beside it (carried-*.txt), is the app itself. The Windows apps built from this repository carry it whole again (tools/carried.py puts each file back in its place, checked by its length and fingerprint), with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  43adc56d9cf5971cea64d2b181a60759545218e55a7fa3ef8bf53c2b71e7e9a9  ingenium.html (80262368 bytes)
+  5326965f6fd2183d1699b0540142e28d782f30a4780b38742dcdae8ceba52b29  ingenium.html (80270940 bytes)
   cfa2a61f9eca9b03c7e2133b80e57df326b07846d3ffd4b609e6eba1d6156a80  carried-ing-builtin-forge.txt (23733556 bytes)
   e019c66f3dfe221ce12752418dc9a57830d1238807531402e1a40dc350a23cb3  carried-ing-builtin-inkwell.txt (2120360 bytes)
   daf2a54c454890d4b5138ea0ca91c43675e4b8f00cbcc6830ff5b0bace5ee333  carried-ing-builtin-cd.txt (41245508 bytes)
@@ -20,4 +20,4 @@ Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's rele
   647b08ddbe8d0bb3b281dd91af71c44ecb7106101c30b5492dce0af6e509de3d  carried-ing-scene-qsc-flowers.txt (1406779 bytes)
   10625d8903e439ca89fef04818877d4e6aa46b82853c2f65b87e17c369341061  carried-ing-scene-citadelle.txt (1322381 bytes)
   60a13976c22eea9aea9c39ec47a18c4c84e1adedc9bd0d9ac65783e9f4dbb661  carried-ing-scene-instruments.txt (10951206 bytes)
-  453981b9ee0bd7b5768f4d4dcb904aa5e133b7078f1436f5f310c3331dc31686  ingenium.html made whole again (388738120 bytes): the page inside the apps, before their build number is stamped in
+  447f8bec267d8914dce9ec1de74ec9f1fb10d2a57ad29f743ccf971f17ceb8c0  ingenium.html made whole again (388746692 bytes): the page inside the apps, before their build number is stamped in
