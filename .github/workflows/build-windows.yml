@@ -1,0 +1,659 @@
+# INGENIUM  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+# NO LICENCE IS GRANTED. See LICENCE.txt.
+#
+# Builds the Windows app in GitHub's cloud: the native engine (llama.cpp's own
+# published Windows build, checked against its SHA-256), the built-in models,
+# the app itself; then the app must answer a question with its own engine
+# before it is published on the Releases page.
+#
+# R75: the main download is Ingenium-Setup.exe, a real Windows installer that
+# needs nothing on the PC (no Python, no administrator rights). It carries the
+# app as a folder, so the app opens at once instead of unpacking itself, with
+# its engine unpacked beside it. This build installs it the way a laptop
+# would (over what the old Python version left), tests the installed app,
+# runs it again as an update, removes it as Settings, Apps would, and checks
+# that the user's own files survive all of that.
+name: Build Ingenium for Windows
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'ingenium.html'
+      - 'carried-*.txt'
+      - '.gitattributes'
+      - 'ingenium_app.py'
+      - 'ingenium_win.spec'
+      - 'app.json'
+      - 'desktop_model.json'
+      - 'engine_windows.json'
+      - 'tools/**'
+      - 'installer/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Read who the app is (app.json)
+        run: |
+          echo "APP_NAME=$(python tools/app_name.py name)" >> "$GITHUB_ENV"
+          echo "APP_FILE=$(python tools/app_name.py file_name)" >> "$GITHUB_ENV"
+          echo "APP_ID=$(python tools/app_name.py app_id)" >> "$GITHUB_ENV"
+          # the build number: the version, the day and this repository's run number
+          echo "INGENIUM_VERSION=8.96.$(date -u +%Y%m%d).${{ github.run_number }}" >> "$GITHUB_ENV"
+          # Windows' own file version allows no part above 65535
+          echo "INGENIUM_VERNUM=3.6.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Get the engines (llama.cpp's Windows builds, each checked; the newer one beside the proven one)
+        run: python tools/get_engine_windows.py engine/windows-x64.zip
+
+      # 8.67, her words: "I don't want to lose my reliable llama cpp engine, I want the option of a newer engine where it tested and
+      # proven to work and work well but I still want the llama engine kept optional or in some cases as a backup or default". The
+      # newer engine (llama.cpp b13581, named in engine_windows.json) is proved on this machine before it goes into the app: it must
+      # name the commit it was built from, load LFM3 1.7B (a kind of model the proven engine cannot read) and answer. Otherwise it
+      # is left out, and the app carries the proven engine alone. The app uses it only for the kinds the proven engine lacks, or by
+      # her choice in Settings, and goes back to the proven engine by itself when it cannot load a model.
+      - name: The model the newer engine is proved with (LFM3 1.7B), from the build cache when it was downloaded before
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ingenium-check
+          key: check-lfm3-1.7b-q4km-3793e1e6
+
+      - name: Prove the newer engine on this machine (it goes into the app only when it answers)
+        continue-on-error: true
+        run: |
+          set +e
+          Z=engine-next/windows-x64.zip
+          note() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo "$1"; }
+          stop() { taskkill //F //FI "IMAGENAME eq llama-server.exe" > /dev/null 2>&1; kill "$PID" 2>/dev/null; true; }
+          drop() { stop; rm -f "$Z"; note "* $1: the newer engine is left out, and the app carries the proven engine alone"; echo "::warning::$1; the newer engine is left out"; exit 0; }
+          note "### The newer engine, proved on this machine"
+          [ -f "$Z" ] || { note "* Not packed (see the step before): the app carries the proven engine alone"; exit 0; }
+          D="$RUNNER_TEMP/engine-next-check"; rm -rf "$D"; mkdir -p "$D"
+          7z x -y -o"$D" "$Z" > /dev/null || drop "it could not be unpacked"
+          WANT="$(python -c "import json;print(json.load(open('engine_windows.json'))['newer']['commit'])")"
+          SAID="$("$D/llama-server.exe" --version 2>&1 | tr -d '\r' | tr '\n' ' ')"
+          note "* Its own word: \`$SAID\`"
+          case "$SAID" in *"$WANT"*) ;; *) drop "it does not name the commit it was built from ($WANT)" ;; esac
+          M="$HOME/.cache/ingenium-check/LFM3-1.7B-Q4_K_M.gguf"; mkdir -p "$(dirname "$M")"
+          SUM=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
+          if [ ! -f "$M" ] || [ "$(sha256sum "$M" | cut -d' ' -f1)" != "$SUM" ]; then
+            curl -fsSL --retry 4 --max-time 900 -o "$M" "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf" \
+              || drop "the model it is proved with could not be fetched"
+            [ "$(sha256sum "$M" | cut -d' ' -f1)" = "$SUM" ] || { rm -f "$M"; drop "the model it is proved with did not match its fingerprint"; }
+          fi
+          # as the app starts it on a computer without a graphics chip
+          "$D/llama-server.exe" -m "$M" --host 127.0.0.1 --port 18931 -c 4096 -np 1 --jinja --no-webui --cache-reuse 256 --device none -ngl 0 -b 512 > "$RUNNER_TEMP/next-check.log" 2>&1 &
+          PID=$!
+          up=0; for i in $(seq 1 120); do sleep 2; curl -s http://127.0.0.1:18931/health | grep -q ok && { up=1; break; }; done
+          [ "$up" = 1 ] || { tail -20 "$RUNNER_TEMP/next-check.log"; drop "it did not load LFM3 within four minutes"; }
+          R="$(curl -s -H 'content-type: application/json' -d '{"messages":[{"role":"user","content":"What is 17 times 3? Answer briefly."}],"max_tokens":300,"temperature":0.1,"chat_template_kwargs":{"enable_thinking":false}}' http://127.0.0.1:18931/v1/chat/completions)"
+          stop
+          ANS="$(printf '%s' "$R" | python -c "import json,sys;m=json.load(sys.stdin)['choices'][0]['message'];print(' '.join((m.get('content') or '').split())[:160])" 2>/dev/null)"
+          [ -n "$ANS" ] || { echo "$R" | head -c 600; drop "it loaded LFM3 but gave no reply"; }
+          note "* It loaded LFM3 1.7B and answered: \`$ANS\`"
+          note "* It goes into the app beside the proven engine"
+
+
+      # R78: llama.cpp's trainer (llama-finetune.exe), for "Train a small model
+      # from zero". llama.cpp's published Windows build does not carry it, so
+      # it is compiled here from the same release (b11321, checked by its
+      # commit): for the processor only, as one program needing no other
+      # files, and kept in the build cache so it is compiled once.
+      - name: The trainer, from the build cache when it was compiled before
+        id: trainer
+        uses: actions/cache@v5
+        with:
+          path: engine-trainer/windows-x64
+          key: trainer-windows-x64-b11321-v1
+
+      - name: Compile the trainer (llama.cpp b11321; only when not cached)
+        if: steps.trainer.outputs.cache-hit != 'true'
+        run: |
+          src="$RUNNER_TEMP/llama.cpp-b11321"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch b11321 https://github.com/ggml-org/llama.cpp "$src"
+          got="$(git -C "$src" rev-parse HEAD)"
+          case "$got" in b0aca3c*) echo "Source checked: commit ${got:0:7}." ;; *) echo "::error::the source is not the expected commit ($got)"; exit 1 ;; esac
+          cmake -S "$src" -B "$RUNNER_TEMP/trainer-build" -A x64 -DBUILD_SHARED_LIBS=OFF -DLLAMA_OPENSSL=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF \
+            -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded > "$RUNNER_TEMP/trainer-cmake.log" 2>&1 \
+            || { tail -40 "$RUNNER_TEMP/trainer-cmake.log"; exit 1; }
+          cmake --build "$RUNNER_TEMP/trainer-build" --config Release --target llama-finetune -j 4 > "$RUNNER_TEMP/trainer-build.log" 2>&1 \
+            || { tail -60 "$RUNNER_TEMP/trainer-build.log"; exit 1; }
+          mkdir -p engine-trainer/windows-x64
+          cp "$RUNNER_TEMP/trainer-build/bin/Release/llama-finetune.exe" engine-trainer/windows-x64/
+          ls -la engine-trainer/windows-x64
+
+      - name: The trainer goes into the engine pack
+        run: |
+          python - <<'EOF'
+          import zipfile
+          with zipfile.ZipFile("engine/windows-x64.zip", "a", zipfile.ZIP_DEFLATED) as z:
+              if "llama-finetune.exe" not in z.namelist():
+                  z.write("engine-trainer/windows-x64/llama-finetune.exe", "llama-finetune.exe")
+              print("The engine pack holds: " + ", ".join(n for n in z.namelist() if n.endswith(".exe")))
+          EOF
+
+      - name: Training from zero (R78), through the app's own code with its own engine
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          echo "### Training a small model from zero" >> "$GITHUB_STEP_SUMMARY"
+          python tools/train_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
+      - name: The built-in models, from the build cache when they were downloaded before
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ingenium-models
+          key: model-${{ hashFiles('desktop_model.json') }}
+
+      - name: Install the build tools
+        run: python -m pip install --disable-pip-version-check pyinstaller==6.22.3 pywebview==6.2.1 pythonnet==3.2.0 certifi dulwich==0.22.8 cryptography==48.0.1
+
+      - name: The edit panel's clipboard (R78), copied and pasted through the app's own code
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import sys
+          sys.path.insert(0, ".")
+          import ingenium_app as a
+          t = "Ingenium paste test \u2713 https://example.org/live?id=42&ref=outside"
+          w = a._clipboard_write(t)
+          r = a._clipboard_read()
+          ok = bool(w.get("ok")) and bool(r.get("ok")) and r.get("text") == t
+          print("* Clipboard through the app: %s (write %s; read back %s)" % ("works" if ok else "FAILED", w, ascii((r.get("text") if r.get("ok") else r.get("error")) or "")[:90]))
+          sys.exit(0 if ok else 1)
+          EOF
+
+      - name: The speech models dictation writes with (Mini's release speech-vendor, checked by SHA-256)
+        # 6.57: her choice, "Carry them": the installed app carries them, so dictation works offline from the first launch. The
+        # portable exe does not (it unpacks itself at every start, and 162 MB more would slow each one); it fetches the model once.
+        continue-on-error: true
+        run: |
+          # 6.59: the file is read from standard input: given a path with backslashes (as $RUNNER_TEMP is on Windows), GNU sha256sum
+          # starts its line with a backslash, and 6.57 and 6.58 compared "\<hash>" with "<hash>", so the speech files were never carried
+          WANT="$(head -n 1 tools/speech_vendor.sha256 | cut -d' ' -f1)"
+          rm -rf speech
+          if curl -fsSL --retry 4 --max-time 900 -o "$RUNNER_TEMP/speech.zip" "https://github.com/DevGroup2313/Ingenium-Mac-Mini/releases/download/speech-vendor/speech-vendor.zip"; then
+            GOT="$(sha256sum < "$RUNNER_TEMP/speech.zip" | cut -d' ' -f1)"
+            if [ "$GOT" = "$WANT" ]; then
+              python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/speech.zip" speech
+              echo "* Speech models carried for dictation in the installed app: $(du -sh speech | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::The speech files' fingerprint is $GOT, not $WANT: the installed app fetches its speech model once instead"
+            fi
+          else
+            echo "::warning::The speech files could not be fetched: the installed app fetches its speech model once instead"
+          fi
+
+      - name: The folder search's files (Mini's release rag-vendor, checked by SHA-256)
+        # 6.59: the installed app carries the folder search (modules/r257.js: the chat answers from her folders): this repository's
+        # rag/ (release.py writes it) and the third-party files from Mini's release rag-vendor, checked against tools/rag_vendor.sha256.
+        # The portable exe does not carry it. Not fetched, or another fingerprint: the installed app is built without it.
+        continue-on-error: true
+        run: |
+          rm -rf rag/vendor "$RUNNER_TEMP/ragv"
+          if [ ! -f rag/main.js ] || [ ! -f tools/rag_vendor.sha256 ]; then echo "::warning::No rag/ here: the app is built without the folder search"; rm -rf rag; exit 0; fi
+          WANT="$(head -n 1 tools/rag_vendor.sha256 | cut -d' ' -f1)"
+          if curl -fsSL --retry 4 --max-time 900 -o "$RUNNER_TEMP/rag-vendor.zip" "https://github.com/DevGroup2313/Ingenium-Mac-Mini/releases/download/rag-vendor/rag-vendor.zip"; then
+            GOT="$(sha256sum < "$RUNNER_TEMP/rag-vendor.zip" | cut -d' ' -f1)"
+            if [ "$GOT" = "$WANT" ]; then
+              python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/rag-vendor.zip" "$RUNNER_TEMP/ragv"
+              if [ -f "$RUNNER_TEMP/ragv/sqlite/sqlite3.wasm" ] && [ -d "$RUNNER_TEMP/ragv/models/Xenova/bge-small-en-v1.5" ]; then
+                mv "$RUNNER_TEMP/ragv" rag/vendor
+                echo "* The folder search carried in the installed app: $(du -sh rag | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "::warning::The folder search's files are incomplete: the app is built without the folder search"; rm -rf rag
+              fi
+            else
+              echo "::warning::The folder search's files have the fingerprint $GOT, not $WANT: the app is built without the folder search"; rm -rf rag
+            fi
+          else
+            echo "::warning::The folder search's files could not be fetched: the app is built without the folder search"; rm -rf rag
+          fi
+
+      - name: The folder search's reranker (Hugging Face, its pinned revision, each file checked by SHA-256)
+        # 6.62: the optional reranker (off until she switches it on; loaded only then), fetched from the revision tools/rag_reranker.sha256
+        # names, each file checked; when a file cannot be had, the reranker is left out and the app says so if she switches it on
+        continue-on-error: true
+        run: |
+          if [ ! -d rag/vendor ] || [ ! -f tools/rag_reranker.sha256 ]; then echo "::warning::No folder search here, so no reranker"; exit 0; fi
+          # 6.64: the list read without carriage returns (a Windows checkout ends its lines with CR LF; 6.63's Windows app lost the reranker)
+          tr -d '\r' < tools/rag_reranker.sha256 > "$RUNNER_TEMP/rag_reranker.sha256"
+          M="$(sed -n 's/^# model //p' "$RUNNER_TEMP/rag_reranker.sha256")"; REV="$(sed -n 's/^# revision //p' "$RUNNER_TEMP/rag_reranker.sha256")"; D="rag/vendor/models/$M"; ok=1
+          while read -r SUM F; do
+            case "$SUM" in ''|'#'*) continue;; esac
+            mkdir -p "$D/$(dirname "$F")"
+            # 6.63: rag-vendor.zip carries the reranker since 6.62's vendor.json; a file already there with its fingerprint is kept
+            if [ -f "$D/$F" ] && [ "$(sha256sum < "$D/$F" | cut -d' ' -f1)" = "$SUM" ]; then continue; fi
+            if ! curl -fsSL --retry 4 -o "$D/$F" "https://huggingface.co/$M/resolve/$REV/$F"; then ok=0; continue; fi
+            GOT="$(sha256sum < "$D/$F" | cut -d' ' -f1)"; [ "$GOT" = "$SUM" ] || { echo "::warning::$F has the fingerprint $GOT, not $SUM"; ok=0; }
+          done < "$RUNNER_TEMP/rag_reranker.sha256"
+          if [ "$ok" = 1 ]; then echo "* The reranker carried in rag/vendor (off until she switches it on): $(du -sh "$D" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          else rm -rf "$D"; echo "::warning::The reranker is left out of this app"; fi
+
+      - name: Build the app (one portable file, and the folder the installer carries)
+        run: |
+          python tools/stamp_build.py ingenium.html "$INGENIUM_VERSION"
+          # 8.34: the page in the repository keeps the apps it carries beside it (carried-*.txt); the app holds it whole (ingenium_win.spec)
+          echo "Fingerprint (SHA-256) of the page inside this app: $(python tools/carried.py sha ingenium.html | tr -d '\r')" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m PyInstaller --noconfirm --clean ingenium_win.spec
+          INGENIUM_ONEDIR=1 python -m PyInstaller --noconfirm --clean ingenium_win.spec
+          test -f "dist/$APP_FILE.exe"
+          test -f "dist/$APP_FILE/$APP_FILE.exe"
+          du -sh "dist/$APP_FILE.exe" "dist/$APP_FILE"
+
+      - name: The engine, unpacked for the installer, and the built-in models
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine/windows-x64"
+          7z x -y -o"$RUNNER_TEMP/engine/windows-x64" engine/windows-x64.zip > /dev/null
+          test -f "$RUNNER_TEMP/engine/windows-x64/llama-server.exe"
+          # 8.67: the newer engine beside it, when the build proved it (above)
+          rm -rf "$RUNNER_TEMP/engine-next"
+          if [ -f engine-next/windows-x64.zip ]; then
+            mkdir -p "$RUNNER_TEMP/engine-next/windows-x64"
+            7z x -y -o"$RUNNER_TEMP/engine-next/windows-x64" engine-next/windows-x64.zip > /dev/null
+            test -f "$RUNNER_TEMP/engine-next/windows-x64/llama-server.exe"
+          fi
+          # the built-in models must be the ones the page's lineup names (R70)
+          python tools/check_lineup.py
+          python tools/prepare_desktop_model.py "$RUNNER_TEMP/models" desktop
+          ls -la "$RUNNER_TEMP/models"
+
+      - name: Make Ingenium-Setup.exe (Inno Setup)
+        shell: pwsh
+        run: |
+          function Find-Iscc { @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+          $iscc = Find-Iscc
+          if (-not $iscc) { choco install innosetup -y --no-progress | Out-Null; $iscc = Find-Iscc }
+          if (-not $iscc) { Write-Output "::error::Inno Setup could not be installed"; exit 1 }
+          Write-Output "Inno Setup: $iscc $((Get-Item $iscc).VersionInfo.ProductVersion)"
+          $out = Join-Path $env:RUNNER_TEMP 'setup'
+          # 8.67: the newer engine, beside the proven one, when the build proved it
+          $nx = Join-Path $env:RUNNER_TEMP 'engine-next\windows-x64'
+          $nextDef = @(); if (Test-Path (Join-Path $nx 'llama-server.exe')) { $nextDef = @("/DEngineNextDir=$nx") }
+          Write-Output ("Newer engine in the installers: " + $(if ($nextDef.Count) { 'yes' } else { 'no (the proven engine alone)' }))
+          & $iscc /Qp "/DAppName=$env:APP_NAME" "/DAppFile=$env:APP_FILE" "/DAppIdent=$env:APP_ID" `
+            "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$PWD" `
+            "/DSrcDir=$(Join-Path $PWD "dist\$env:APP_FILE")" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
+            "/DOutDir=$out" @nextDef installer\Ingenium.iss
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer could not be made"; exit 1 }
+          $setup = Get-Item (Join-Path $out "$env:APP_FILE-Setup.exe")
+          Write-Output ("Made {0}: {1:N1} MB" -f $setup.Name, ($setup.Length / 1MB))
+          # 6.60: a second installer for the copy with the models, without the speech models and the folder search: with them that copy
+          # is 2,205,231,457 bytes (6.59), over GitHub's limit of 2 GiB for one file. There dictation fetches its model once and the
+          # folder search is not offered; Ingenium-Setup.exe, the main download, carries both.
+          $lite = Join-Path $env:RUNNER_TEMP "lite\$env:APP_FILE"
+          if (Test-Path $lite) { Remove-Item -Recurse -Force $lite }
+          New-Item -ItemType Directory -Force (Split-Path $lite) | Out-Null
+          Copy-Item -Recurse (Join-Path $PWD "dist\$env:APP_FILE") $lite
+          Get-ChildItem $lite -Directory -Recurse -Depth 1 | Where-Object { ($_.Name -eq 'speech' -and (Test-Path (Join-Path $_.FullName 'speech.json'))) -or ($_.Name -eq 'rag' -and (Test-Path (Join-Path $_.FullName 'main.js'))) } | ForEach-Object { Write-Output "left out of the copy with the models: $($_.FullName)"; Remove-Item -Recurse -Force $_.FullName }
+          $outLite = Join-Path $env:RUNNER_TEMP 'setup-lite'
+          & $iscc /Qp "/DAppName=$env:APP_NAME" "/DAppFile=$env:APP_FILE" "/DAppIdent=$env:APP_ID" `
+            "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$PWD" `
+            "/DSrcDir=$lite" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
+            "/DOutDir=$outLite" @nextDef installer\Ingenium.iss
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer for the copy with the models could not be made"; exit 1 }
+          $sl = Get-Item (Join-Path $outLite "$env:APP_FILE-Setup.exe")
+          Write-Output ("Made the installer for the copy with the models: {0:N1} MB" -f ($sl.Length / 1MB))
+
+      - name: Install it as on a laptop that had the Python version, and test the installed app
+        shell: pwsh
+        run: |
+          function Note($t) { Add-Content $env:GITHUB_STEP_SUMMARY $t; Write-Output $t }
+          $inst = Join-Path $env:LOCALAPPDATA "Programs\$env:APP_FILE"
+          $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) "$env:APP_NAME.lnk"
+          $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$env:APP_NAME.lnk"
+          # 1. what the Python version left in the same folder, and its shortcuts to Python
+          New-Item -ItemType Directory -Force -Path (Join-Path $inst '__pycache__'), (Join-Path $inst 'engine\windows-x64') | Out-Null
+          foreach ($f in @('launch.pyw', 'ingenium_app.py', "$env:APP_FILE.bat", 'install.json', '__pycache__\ingenium_app.pyc', 'engine\windows-x64\old-part.dll')) { 'old' | Set-Content (Join-Path $inst $f) }
+          $ws = New-Object -ComObject WScript.Shell
+          foreach ($l in @($desk, $menu)) { $sc = $ws.CreateShortcut($l); $sc.TargetPath = (Join-Path $env:pythonLocation 'pythonw.exe'); $sc.Arguments = '"' + (Join-Path $inst 'launch.pyw') + '"'; $sc.Save() }
+          # 6.4: a pin on the taskbar made for the Python version, and a Desktop shortcut to the portable exe unpacked in
+          # Downloads and since deleted ("the file has moved"); and a shortcut to another program that is gone, which must stay
+          $pins = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+          New-Item -ItemType Directory -Force -Path $pins | Out-Null
+          $pin = Join-Path $pins "$env:APP_NAME.lnk"; $sc = $ws.CreateShortcut($pin); $sc.TargetPath = (Join-Path $env:pythonLocation 'pythonw.exe'); $sc.Arguments = '"' + (Join-Path $inst 'launch.pyw') + '"'; $sc.Save()
+          $port = Join-Path ([Environment]::GetFolderPath('Desktop')) "$env:APP_NAME (portable).lnk"; $sc = $ws.CreateShortcut($port); $sc.TargetPath = (Join-Path $env:USERPROFILE "Downloads\$env:APP_FILE\$env:APP_FILE.exe"); $sc.Save()
+          $other = Join-Path $pins 'Something else.lnk'; $sc = $ws.CreateShortcut($other); $sc.TargetPath = 'C:\Nowhere\something-else.exe'; $sc.Save()
+          # 2. the user's own things, which must survive everything below
+          $mine = @((Join-Path $env:LOCALAPPDATA "$env:APP_FILE\storage\keep-me.txt"), (Join-Path $env:APPDATA "$env:APP_FILE\models\keep-me.txt"))
+          foreach ($m in $mine) { New-Item -ItemType Directory -Force (Split-Path $m) | Out-Null; 'mine' | Set-Content $m }
+          # 3. the copy for a PC without internet: the installer with the models folder beside it
+          $full = Join-Path $env:RUNNER_TEMP "full\$env:APP_FILE"
+          New-Item -ItemType Directory -Force $full | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP "setup\$env:APP_FILE-Setup.exe") $full
+          Move-Item (Join-Path $env:RUNNER_TEMP 'models') (Join-Path $full 'models')
+          $log = Join-Path $env:RUNNER_TEMP 'install-1.log'
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $ip = Start-Process -FilePath (Join-Path $full "$env:APP_FILE-Setup.exe") -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log") -Wait -PassThru
+          $sw.Stop()
+          $exe = Join-Path $inst "$env:APP_FILE.exe"
+          $oldGone = -not ((Test-Path (Join-Path $inst 'launch.pyw')) -or (Test-Path (Join-Path $inst 'ingenium_app.py')) -or (Test-Path (Join-Path $inst "$env:APP_FILE.bat")) -or (Test-Path (Join-Path $inst '__pycache__')) -or (Test-Path (Join-Path $inst 'engine\windows-x64\old-part.dll')))
+          $tDesk = if (Test-Path $desk) { $ws.CreateShortcut($desk).TargetPath } else { '' }
+          $tMenu = if (Test-Path $menu) { $ws.CreateShortcut($menu).TargetPath } else { '' }
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$($env:APP_ID)_is1"
+          $listed = Test-Path $key
+          $ver = if ($listed) { (Get-ItemProperty $key).DisplayVersion } else { '' }
+          $models = Test-Path (Join-Path $inst 'models\builtin.json')
+          $engine = Test-Path (Join-Path $inst 'engine\windows-x64\llama-server.exe')
+          $kept = -not ($mine | Where-Object { -not (Test-Path $_) })
+          Note "### Ingenium-Setup.exe: first install"
+          Note ("* Installed in {0:N1} s (with the models folder beside it), exit code {1}" -f $sw.Elapsed.TotalSeconds, $ip.ExitCode)
+          Note "* Program: $(Test-Path $exe); engine beside it: $engine; built-in models: $models"
+          Note "* The Python version's files removed: $oldGone"
+          Note "* Shortcuts now open: Desktop $tDesk; Start menu $tMenu"
+          Note "* Listed in Settings, Apps: $listed (version $ver)"
+          Note "* The user's own files kept: $kept"
+          if ($ip.ExitCode -ne 0 -or -not (Test-Path $exe)) { Get-Content $log -Tail 40; Write-Output "::error::the installer did not install the app"; exit 1 }
+          if (-not ($oldGone -and $listed -and $models -and $engine -and $kept)) { Get-Content $log -Tail 40; Write-Output "::error::the install is not complete"; exit 1 }
+          if ($tDesk -ne $exe -or $tMenu -ne $exe) { Write-Output "::error::the shortcuts do not open the installed app"; exit 1 }
+          $tPin = $ws.CreateShortcut($pin); $tPort = $ws.CreateShortcut($port).TargetPath; $tOther = $ws.CreateShortcut($other).TargetPath
+          Note "* Old shortcuts now open: the taskbar pin $($tPin.TargetPath) $($tPin.Arguments); the portable one $tPort; another program's still $tOther"
+          if ($tPin.TargetPath -ne $exe -or $tPin.Arguments -ne '' -or $tPort -ne $exe) { Get-Content $log -Tail 40; Write-Output "::error::the installer did not repair the shortcuts an earlier version left"; exit 1 }
+          if ($tOther -ne 'C:\Nowhere\something-else.exe') { Write-Output "::error::the installer changed a shortcut that was not the app's"; exit 1 }
+          if ((Get-Content $log -Raw) -notmatch 'still in place three seconds after') { Get-Content $log -Tail 40; Write-Output "::error::the installer did not find its program in place three seconds later"; exit 1 }
+          Remove-Item $pin, $port, $other -ErrorAction SilentlyContinue
+          # 4. the installed app's own test: its engine answers with a built-in model, its thinking model thinks,
+          #    Velox's speed-up file is tried (for the record only), and it lends its models over the network
+          $res = Join-Path $env:RUNNER_TEMP 'selftest.json'
+          $arg = @('--selftest-model', 'builtin', '--selftest-out', $res)
+          $spd = Join-Path $env:RUNNER_TEMP 'speedup.gguf'
+          try { Invoke-WebRequest -Uri "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-DSpark-GGUF/resolve/main/LFM2.5-1.2B-Instruct-DSpark-Q4_K_M.gguf" -OutFile $spd -MaximumRetryCount 4 -RetryIntervalSec 5
+                if ((Get-FileHash $spd -Algorithm SHA256).Hash.ToLower() -ne "5cf9bb2947638dd74a47b486b817f407831c0da420aeebb6973fb66c25af51e4") { Remove-Item $spd } } catch { Write-Output "speed-up file not fetched: $_" }
+          if (Test-Path $spd) { $arg += @('--selftest-drafter', $spd) }
+          $arg += @('--selftest-share', '--selftest-hub')
+          $p = Start-Process -FilePath $exe -ArgumentList $arg -WorkingDirectory $inst -Wait -PassThru
+          $r = Get-Content $res -Raw | ConvertFrom-Json
+          $t = $r.timings
+          Note ("### The installed app's self-test " + $(if ($r.ok) { "passed" } else { "FAILED" }))
+          Note ("* Engine: " + $r.engine.version + ", " + $r.engine.platform + "; graphics chips: " + (($r.devices | ForEach-Object { $_.name }) -join ', '))
+          Note ("* Model: " + $r.builtin.name + ", loaded in " + $r.load_seconds + " s")
+          Note ("* Reply: ``" + $r.reply + "`` at " + [math]::Round([double]$t.predicted_per_second, 1) + " tokens a second")
+          Note ("* Refuses requests without the session key: " + $r.locked)
+          if ($r.think) { Note ("* Thinking model " + $r.think.model + " thought (" + $r.think.chars + " characters)") }
+          if ($r.speedup) { $sp = $r.speedup; Note ("* Speed-up file: " + $(if ($sp.used) { "used" } else { "NOT used" }) + "; " + [math]::Round([double]$sp.without.per_second, 1) + " and " + [math]::Round([double]$sp.again.per_second, 1) + " tokens a second without it (before and after), " + [math]::Round([double]$sp.with.per_second, 1) + " with it; same reply: " + $sp.same_reply) }
+          if ($r.share) { $sh = $r.share; Note ("* Lending its models to other devices: " + $(if ($sh.ok) { "works" } else { "FAILED" }) + "; reached at " + $sh.address + $(if ($sh.over_network) { " (over the network)" } else { " (on this machine only)" }) + "; wrong code refused: " + $sh.refuses_wrong_code + "; reply ``" + $sh.reply + "``, first word after " + $sh.first_word_seconds + " s") }
+          if ($r.error) { Note ("* Error: " + $r.error) }
+          Get-Content $res
+          if ($p.ExitCode -ne 0 -or -not $r.ok) { Write-Output "::error::the installed app's engine did not answer correctly"; exit 1 }
+          # 8.67: the same self-test on the newer engine, when the app carries it. A failure is said here; the app itself goes back
+          # to the proven engine whenever the newer one cannot load a model
+          if (Test-Path (Join-Path $inst 'engine-next\windows-x64\llama-server.exe')) {
+            $res2 = Join-Path $env:RUNNER_TEMP 'selftest-next.json'
+            $p2 = Start-Process -FilePath $exe -ArgumentList @('--selftest-model', 'builtin', '--selftest-out', $res2, '--selftest-engine', 'newer') -WorkingDirectory $inst -Wait -PassThru
+            $n = if (Test-Path $res2) { Get-Content $res2 -Raw | ConvertFrom-Json } else { $null }
+            $want = (Get-Content engine_windows.json -Raw | ConvertFrom-Json).newer.commit
+            $proved = [bool]($n -and $n.ok -and $n.engine.kind -eq 'newer' -and ("" + $n.engine.build).Contains($want))
+            Note ("### The installed app's newer engine: self-test " + $(if ($proved) { "passed" } else { "FAILED" }))
+            if ($n) {
+              Note ("* The engine that answered: " + $n.engine.version + " (" + $n.engine.kind + "); its own word: ``" + (("" + $n.engine.build) -replace '\s+', ' ') + "``")
+              Note ("* Reply: ``" + $n.reply + "`` at " + [math]::Round([double]$n.timings.predicted_per_second, 1) + " tokens a second (the proven engine: " + [math]::Round([double]$t.predicted_per_second, 1) + ")")
+              if ($n.error) { Note ("* Error: " + $n.error) }
+            }
+            if (-not $proved) { Write-Output "::warning::the installed app's newer engine did not pass its self-test; the app goes back to the proven engine by itself" }
+          } else { Note "### The installed app carries the proven engine alone" }
+
+      # 6.4: the owner's words (24 October 2026), "Ingenium keeps on crashing before opening on my windows laptop". The
+      # self-test above never opens the window; this opens the installed app as a person does and waits for its page to
+      # say it has started, then clicks again (one copy at a time), closes it as its close button does (a clean ending),
+      # and opens it after a run that did not finish (safe graphics, remembered for the PC).
+      - name: Open the installed app as a person does (its window, a second click, safe graphics)
+        shell: pwsh
+        run: |
+          function Note($t) { Add-Content $env:GITHUB_STEP_SUMMARY $t; Write-Output $t }
+          function ReadText([string]$path) { try { $fs = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite'); try { (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() } } catch { '' } }
+          $inst = Join-Path $env:LOCALAPPDATA "Programs\$env:APP_FILE"
+          $exe = Join-Path $inst "$env:APP_FILE.exe"
+          $log = Join-Path $inst 'ingenium_crash.log'
+          $flag = Join-Path $env:USERPROFILE "Library\Application Support\$env:APP_FILE\ingenium_session.flag"
+          $note = Join-Path $env:LOCALAPPDATA "$env:APP_FILE\$($env:APP_FILE.ToLower())_safe_graphics.txt"
+          Remove-Item $note, $flag -ErrorAction SilentlyContinue
+          $up = 'load: verified, page booted|load: page answered but NOT verified|load: probe could not reach'
+          function Count([string]$pat) { [regex]::Matches((ReadText $log), $pat).Count }
+          function OpenIt {
+            $seen = Count $up
+            $p = Start-Process -FilePath $exe -WorkingDirectory $inst -PassThru
+            $null = $p.Handle
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            while (($clock.Elapsed.TotalSeconds -lt 180) -and -not $p.HasExited -and ((Count $up) -le $seen)) { Start-Sleep -Milliseconds 500 }
+            return @($p, [math]::Round($clock.Elapsed.TotalSeconds, 1), ((Count 'load: verified, page booted') -gt 0))
+          }
+          function CloseIt($p) { $p.Refresh(); $null = $p.CloseMainWindow(); if (-not $p.WaitForExit(40000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; return $false }; return $true }
+          function Fail([string]$why) { "--- the app's log"; ReadText $log | Select-Object -Last 80; Write-Output "::error::$why"; exit 1 }
+          Note "### The installed app, opened as a person does"
+          $a, $t, $ok = OpenIt
+          if ($a.HasExited) { Fail "the app ended by itself before its page started (exit code $($a.ExitCode))" }
+          if (-not $ok) { Fail "the app's page did not say it had started within 180 s" }
+          Note "* Its page started after $t s; graphics: $(if ((ReadText $log) -match 'graphics: full') { 'full' } else { 'NOT full' })"
+          $b = Start-Process -FilePath $exe -WorkingDirectory $inst -PassThru
+          $null = $b.Handle
+          $twice = $b.WaitForExit(45000)
+          $fwd = (ReadText $log) -match 'start: already open'
+          Note "* A second click: that copy ended by itself: $twice; it brought the open window forward: $fwd; the first is still open: $(-not $a.HasExited)"
+          if (-not $twice -or -not $fwd -or $a.HasExited) { Fail "a second click did not leave one copy open" }
+          $closed = CloseIt $a
+          Start-Sleep -Seconds 2
+          Note "* Closed as its close button does: $closed; a clean ending (no session mark left): $(-not (Test-Path $flag))"
+          if (-not $closed -or (Test-Path $flag)) { Fail "the app did not close cleanly" }
+          New-Item -ItemType Directory -Force -Path (Split-Path $flag) | Out-Null
+          Set-Content -Path $flag -Value '1'
+          $c, $t, $ok = OpenIt
+          if ($c.HasExited -or -not $ok) { Fail "after a run that did not finish, the app did not start" }
+          $safe = (ReadText $log) -match 'graphics: safe graphics switched on for this PC by themselves'
+          Note "* After a run that did not finish: started after $t s, safe graphics switched on: $safe, remembered: $(Test-Path $note)"
+          $null = CloseIt $c
+          if (-not $safe -or -not (Test-Path $note)) { Fail "safe graphics were not switched on after a run that did not finish" }
+          Remove-Item $note -ErrorAction SilentlyContinue
+
+      - name: How long each app takes to start (installed app against the portable exe)
+        shell: pwsh
+        run: |
+          function Note($t) { Add-Content $env:GITHUB_STEP_SUMMARY $t; Write-Output $t }
+          # from pressing start until the app's own code has run and its engine
+          # has answered: both run the same self-test with no model
+          $inst = Join-Path $env:LOCALAPPDATA "Programs\$env:APP_FILE"
+          $installed = Join-Path $inst "$env:APP_FILE.exe"
+          $portable = Join-Path $PWD "dist\$env:APP_FILE.exe"
+          function Time-It($file, $dir) {
+            $o = Join-Path $env:RUNNER_TEMP 't.json'
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $p = Start-Process -FilePath $file -ArgumentList @('--selftest-model', 'none', '--selftest-out', $o) -WorkingDirectory $dir -Wait -PassThru
+            $sw.Stop()
+            if ($p.ExitCode -ne 0) { Get-Content $o; Write-Output "::error::$file did not start its engine"; exit 1 }
+            return [math]::Round($sw.Elapsed.TotalSeconds, 2) }
+          Note "### Start-up time (to the engine's first answer)"
+          Note "| Run | Installed app | Portable $env:APP_FILE.exe |"
+          Note "| --- | --- | --- |"
+          foreach ($i in 1..3) { $a = Time-It $installed $inst; $b = Time-It $portable (Split-Path $portable); Note "| $i | $a s | $b s |" }
+
+      - name: Run the installer again (an update), then remove the app as Settings, Apps would
+        shell: pwsh
+        run: |
+          function Note($t) { Add-Content $env:GITHUB_STEP_SUMMARY $t; Write-Output $t }
+          $inst = Join-Path $env:LOCALAPPDATA "Programs\$env:APP_FILE"
+          $exe = Join-Path $inst "$env:APP_FILE.exe"
+          $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) "$env:APP_NAME.lnk"
+          $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$env:APP_NAME.lnk"
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$($env:APP_ID)_is1"
+          $mine = @((Join-Path $env:LOCALAPPDATA "$env:APP_FILE\storage\keep-me.txt"), (Join-Path $env:APPDATA "$env:APP_FILE\models\keep-me.txt"))
+          # the update: the installer alone, as downloaded, over the installed app
+          $log = Join-Path $env:RUNNER_TEMP 'install-2.log'
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $ip = Start-Process -FilePath (Join-Path $env:RUNNER_TEMP "setup\$env:APP_FILE-Setup.exe") -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log") -Wait -PassThru
+          $sw.Stop()
+          $o = Join-Path $env:RUNNER_TEMP 'u.json'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--selftest-model', 'none', '--selftest-out', $o) -WorkingDirectory $inst -Wait -PassThru
+          $models = Test-Path (Join-Path $inst 'models\builtin.json')
+          $kept = -not ($mine | Where-Object { -not (Test-Path $_) })
+          Note "### Ingenium-Setup.exe run again (an update)"
+          Note ("* Updated in {0:N1} s, exit code {1}; the app starts its engine: {2}; built-in models kept: {3}; the user's own files kept: {4}" -f $sw.Elapsed.TotalSeconds, $ip.ExitCode, ($p.ExitCode -eq 0), $models, $kept)
+          if ($ip.ExitCode -ne 0 -or $p.ExitCode -ne 0 -or -not $models -or -not $kept) { Get-Content $log -Tail 40; Write-Output "::error::the update did not work"; exit 1 }
+          # removal: the uninstaller Settings, Apps runs (it hands over to a copy of itself and returns at once)
+          $un = (Get-ItemProperty $key).UninstallString.Trim('"')
+          Start-Process -FilePath $un -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait
+          foreach ($i in 1..90) { if (-not (Test-Path $exe) -and -not (Test-Path $key)) { break }; Start-Sleep -Seconds 1 }
+          $gone = -not (Test-Path $exe)
+          $links = (Test-Path $desk) -or (Test-Path $menu)
+          $listed = Test-Path $key
+          $kept = -not ($mine | Where-Object { -not (Test-Path $_) })
+          Note "### Removed through its uninstaller"
+          Note "* Program removed: $gone; shortcuts removed: $(-not $links); no longer listed in Settings, Apps: $(-not $listed); the user's own files kept: $kept"
+          if (Test-Path $inst) { Note "* Left in the program folder: $((Get-ChildItem -Recurse $inst | Select-Object -First 8 | ForEach-Object { $_.FullName.Substring($inst.Length) }) -join ', ')" }
+          if (-not ($gone -and -not $links -and -not $listed -and $kept)) { Write-Output "::error::removing the app did not work as it should"; exit 1 }
+
+      - name: Zip the copy with the models, and the portable exe
+        run: |
+          # 6.60: the copy with the models takes the installer without the speech models and the folder search (made beside the main one)
+          if [ -f "$RUNNER_TEMP/setup-lite/${APP_FILE}-Setup.exe" ]; then cp -f "$RUNNER_TEMP/setup-lite/${APP_FILE}-Setup.exe" "$RUNNER_TEMP/full/$APP_FILE/${APP_FILE}-Setup.exe"; fi
+          # 8.38: her choice of 6 December 2026: the copy with the models carries the first built-in model alone (Velox), and each
+          # other one (Scriba) is published beside it as a file of its own, with its licence, for a computer without internet
+          # (in the app: Models, Add a model; a file of the lineup's own name is known as that model). With both inside, the copy
+          # was over GitHub's limit of 2 GiB for one file (8.37: 2,149,677,956 bytes even without the folder search).
+          rm -rf "$RUNNER_TEMP/apart" && mkdir -p "$RUNNER_TEMP/apart"
+          if python tools/models_apart.py "$RUNNER_TEMP/full/$APP_FILE/models" "$RUNNER_TEMP/apart" > "$RUNNER_TEMP/apart.txt"; then cat "$RUNNER_TEMP/apart.txt" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "::warning::The built-in models could not be set apart (see above); the copy with the models keeps them all"; fi
+          cd "$RUNNER_TEMP/full" && 7z a -tzip -mx=1 "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip" "$APP_FILE" > /dev/null
+          mkdir -p "$RUNNER_TEMP/portable/$APP_FILE"
+          cp "$GITHUB_WORKSPACE/dist/$APP_FILE.exe" "$RUNNER_TEMP/portable/$APP_FILE/"
+          cd "$RUNNER_TEMP/portable" && 7z a -tzip -mx=5 "$RUNNER_TEMP/${APP_FILE}-Windows-portable.zip" "$APP_FILE" > /dev/null
+          ls -la "$RUNNER_TEMP"/*.zip "$RUNNER_TEMP/setup"
+
+      # 7.45: the Full and Gift editions as Windows apps of their own. Her words (19 November 2026): "I want to be able to download and
+      # install the Gift and Full editions of Ingenium on my HP Windows computer and other devices ... I want to be able to get it on my
+      # HP laptop." Each is this same app around that edition's page (made with the release in the Mac mini repository's editions/,
+      # checked by tools/get_editions.py). Her words the same day: "I will only have one edition per device", and "I don't want my data
+      # and my past chats to be lost when I replace my master edition of Ingenium with the new Full edition on my HP laptop".
+      #   Ingenium Full is Ingenium itself (the same name, program folder, data folder and id): installed over the master edition it
+      #   replaces it in place, and the full edition asks once to bring in her work (modules/r332.js); nothing on the disk moves.
+      #   Ingenium Gift keeps a data folder and an id of its own (IngeniumGift), so it never opens an owner's work, even on a computer
+      #   that once held the master edition. Ingenium's own build only: an app Fabrica packages from this kit has its own app.json.
+      # 7.95: the editions no longer hold Ingenium's own installer back. From 7.87 to 7.94 the Mac mini repository had no editions of
+      # the same version, so this step failed and Ingenium for Windows was not published at all. Now a missing or unproven edition is
+      # said (a warning, and the summary), Ingenium's own installer is still built and published, and the Full and Gift installers
+      # already in the release stay as they were until editions of the same version come.
+      - name: The Full, Gift and Demo editions' pages (from the Mac mini repository, checked)
+        id: editions
+        if: env.APP_ID == 'com.yannieforest.ingenium'
+        continue-on-error: true
+        run: python tools/get_editions.py "$RUNNER_TEMP/editions" "${{ github.ref_name }}"
+
+      - name: When the editions are not ready, say so
+        if: env.APP_ID == 'com.yannieforest.ingenium' && steps.editions.outcome != 'success'
+        run: |
+          echo "::warning::The Full and Gift editions of this version are not in the Mac mini repository yet: Ingenium's own installer is published, and the Full and Gift installers in the release stay as they were"
+          echo "### The Full and Gift editions were not built this time" >> "$GITHUB_STEP_SUMMARY"
+          echo "The Mac mini repository has no checked editions of this version yet, so only Ingenium's own installer is published. The Full and Gift installers already in the release are older until the next build." >> "$GITHUB_STEP_SUMMARY"
+
+      # 8.11: and the Demo edition, as an app of its own too (her words, 28 November 2026: "I want the Full, Gift and Demo editions"):
+      #   Ingenium Demo keeps a data folder and an id of its own (IngeniumDemo), as the Gift edition does.
+      - name: Build Ingenium Full, Ingenium Gift and Ingenium Demo, each with its installer
+        if: env.APP_ID == 'com.yannieforest.ingenium' && steps.editions.outcome == 'success'
+        shell: pwsh
+        run: |
+          function Note($t) { Add-Content $env:GITHUB_STEP_SUMMARY $t; Write-Output $t }
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { Write-Output "::error::Inno Setup is missing"; exit 1 }
+          Note "### The Full, Gift and Demo editions, each an app of its own"
+          # 8.67: the newer engine, beside the proven one, when the build proved it
+          $nx = Join-Path $env:RUNNER_TEMP 'engine-next\windows-x64'
+          $nextDef = @(); if (Test-Path (Join-Path $nx 'llama-server.exe')) { $nextDef = @("/DEngineNextDir=$nx") }
+          foreach ($e in @(@{ k = 'full'; name = $env:APP_NAME; file = $env:APP_FILE; id = $env:APP_ID; pub = 'Ingenium-Full-Setup.exe' },
+                           @{ k = 'gift'; name = $env:APP_NAME; file = 'IngeniumGift'; id = "$env:APP_ID.gift"; pub = 'Ingenium-Gift-Setup.exe' },
+                           @{ k = 'demo'; name = $env:APP_NAME; file = 'IngeniumDemo'; id = "$env:APP_ID.demo"; pub = 'Ingenium-Demo-Setup.exe' })) {
+            $id = $e.id
+            $w = Join-Path $env:RUNNER_TEMP "ed-$($e.k)"
+            if (Test-Path $w) { Remove-Item -Recurse -Force $w }
+            New-Item -ItemType Directory -Force $w | Out-Null
+            # the repository as it was built above (its spec, tools, speech and rag/ with its vendor files), without the builds
+            Get-ChildItem -Force $PWD | Where-Object { $_.Name -notin @('dist', 'build', '.git') } | ForEach-Object { Copy-Item -Recurse -Force $_.FullName $w }
+            Copy-Item -Force (Join-Path $env:RUNNER_TEMP "editions\ingenium_$($e.k).html") (Join-Path $w 'ingenium.html')
+            ([ordered]@{ name = $e.name; app_id = $id; file_name = $e.file; test = 'model' } | ConvertTo-Json) | Set-Content -Encoding utf8NoBOM (Join-Path $w 'app.json')
+            Push-Location $w
+            python tools/stamp_build.py ingenium.html "$env:INGENIUM_VERSION"
+            $env:INGENIUM_ONEDIR = '1'
+            python -m PyInstaller --noconfirm --clean ingenium_win.spec
+            $code = $LASTEXITCODE
+            Remove-Item Env:INGENIUM_ONEDIR
+            Pop-Location
+            $dir = Join-Path $w "dist\$($e.file)"
+            $exe = Join-Path $dir "$($e.file).exe"
+            if ($code -ne 0 -or -not (Test-Path $exe)) { Write-Output "::error::$($e.name) could not be built"; exit 1 }
+            # the app starts and its own engine answers, as the main app's self-test asks: on a copy laid out as the installer lays it out
+            # (the engine beside the program, in engine\windows-x64), so the installer's own sources stay as they were made
+            $t = Join-Path $env:RUNNER_TEMP "st-$($e.k)"
+            if (Test-Path $t) { Remove-Item -Recurse -Force $t }
+            Copy-Item -Recurse $dir $t
+            New-Item -ItemType Directory -Force (Join-Path $t 'engine') | Out-Null
+            Copy-Item -Recurse (Join-Path $env:RUNNER_TEMP 'engine\windows-x64') (Join-Path $t 'engine\windows-x64')
+            $o = Join-Path $env:RUNNER_TEMP "st-$($e.k).json"
+            $p = Start-Process -FilePath (Join-Path $t "$($e.file).exe") -ArgumentList @('--selftest-model', 'none', '--selftest-out', $o) -WorkingDirectory $t -Wait -PassThru
+            if ($p.ExitCode -ne 0) { if (Test-Path $o) { Get-Content $o }; Write-Output "::error::$($e.name) did not start its engine"; exit 1 }
+            # 7.97: and it loads a built-in model, from the models folder laid beside it as the copy for a PC without internet lays it. Her
+            # words (26 November 2026): "the models are no longer loading on the Windows Full edition app ... the built-in models do not
+            # work". Said in the summary and as a warning, never fatal, so Ingenium's own installers are still published.
+            $mf = Join-Path $env:RUNNER_TEMP "full\$env:APP_FILE\models"
+            if (Test-Path (Join-Path $mf 'builtin.json')) {
+              Copy-Item -Recurse $mf (Join-Path $t 'models')
+              $o2 = Join-Path $env:RUNNER_TEMP "st-$($e.k)-builtin.json"
+              $p2 = Start-Process -FilePath (Join-Path $t "$($e.file).exe") -ArgumentList @('--selftest-model', 'builtin', '--selftest-out', $o2) -WorkingDirectory $t -Wait -PassThru
+              $r2 = if (Test-Path $o2) { Get-Content $o2 -Raw | ConvertFrom-Json } else { $null }
+              if ($p2.ExitCode -eq 0 -and $r2 -and $r2.ok) { Note ("* {0}: loads its built-in model {1} in {2} s" -f $e.name, $r2.builtin.name, $r2.load_seconds) }
+              else { Write-Output "::warning::$($e.name) did not load a built-in model in its self-test"; Note ("* {0}: did NOT load a built-in model in its self-test: {1}" -f $e.name, $(if ($r2) { $r2.error } else { 'no report' })) }
+            } else { Note "* $($e.name): the built-in models were not at hand for its self-test" }
+            Remove-Item -Recurse -Force $t -ErrorAction SilentlyContinue
+            $out = Join-Path $env:RUNNER_TEMP "setup-$($e.k)"
+            & $iscc /Qp "/DAppName=$($e.name)" "/DAppFile=$($e.file)" "/DAppIdent=$id" `
+              "/DAppVersion=$env:INGENIUM_VERSION" "/DVerNum=$env:INGENIUM_VERNUM" "/DRepoDir=$w" `
+              "/DSrcDir=$dir" "/DEngineDir=$(Join-Path $env:RUNNER_TEMP 'engine\windows-x64')" `
+              "/DOutDir=$out" @nextDef installer\Ingenium.iss
+            if ($LASTEXITCODE -ne 0) { Write-Output "::error::the installer for $($e.name) could not be made"; exit 1 }
+            $setup = Get-Item (Join-Path $out "$($e.file)-Setup.exe")
+            $sha = (Get-FileHash (Join-Path $w 'ingenium.html') -Algorithm SHA256).Hash.ToLower()
+            Copy-Item -Force $setup.FullName (Join-Path $env:RUNNER_TEMP $e.pub)
+            Note ("* {0}: {1:N1} MB; it starts its engine; its page's fingerprint (SHA-256) {2}; its program and data under the name {3}" -f $e.pub, ($setup.Length / 1MB), $sha, $e.file)
+          }
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -- "$RUNNER_TEMP/setup/${APP_FILE}-Setup.exe" "${APP_FILE}-Setup.exe" \
+                 "$RUNNER_TEMP/${APP_FILE}-Windows-portable.zip" "${APP_FILE}-Windows-portable.zip"
+          # 6.59: GitHub refuses a file of 2 GiB; the copy with the models goes up only below 2,140,000,000 bytes (the summary says)
+          SZ=$(stat -c%s "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip")
+          echo "* The copy with the models: $SZ bytes" >> "$GITHUB_STEP_SUMMARY"
+          # 8.38: when it is not published, an older copy is taken off the release (R74), so it is never mistaken for this build's
+          # (8.36 and 8.37 were over, and the release still offered 8.35's copy beside them)
+          GONE=""
+          if [ "$SZ" -le 2140000000 ]; then set -- "$@" "$RUNNER_TEMP/${APP_FILE}-Windows-with-models.zip" "${APP_FILE}-Windows-with-models.zip"
+          else echo "::warning::The copy with the models is $SZ bytes, over GitHub's limit: it is not published this time"; GONE="${APP_FILE}-Windows-with-models.zip"; fi
+          # 7.45: the Full and Gift editions' installers, beside Ingenium's own (made above, in Ingenium's own build only)
+          for f in Ingenium-Full-Setup.exe Ingenium-Gift-Setup.exe Ingenium-Demo-Setup.exe; do if [ -f "$RUNNER_TEMP/$f" ]; then set -- "$@" "$RUNNER_TEMP/$f" "$f"; fi; done
+          # R75: the Python-based package and the older name are retired
+          # 8.38: each built-in model set apart from the copy with the models, and its licence, published beside it
+          for f in "$RUNNER_TEMP/apart"/*; do if [ -f "$f" ]; then set -- "$@" "$f" "$(basename "$f")"; fi; done
+          OBSOLETE="${APP_FILE}-Windows.zip ${APP_FILE}-Windows-no-model.zip $GONE" bash tools/publish_release.sh Windows "$@"
