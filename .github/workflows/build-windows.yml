@@ -637,6 +637,16 @@ jobs:
             Note ("* {0}: {1:N1} MB; it starts its engine; its page's fingerprint (SHA-256) {2}; its program and data under the name {3}" -f $e.pub, ($setup.Length / 1MB), $sha, $e.file)
           }
 
+      # 29 December 2026, the owner's standing rule: every app downloads the same way, so each build's page keeps the app under Artifacts
+      - name: Keep the app with this build (under Artifacts on this page, as the owner's other apps keep theirs)
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2, runs on Node.js 24
+        with:
+          name: ingenium-windows-setup
+          path: ${{ runner.temp }}/setup/${{ env.APP_FILE }}-Setup.exe
+          if-no-files-found: warn
+          compression-level: 0
+
       - name: Publish to Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -657,3 +667,9 @@ jobs:
           # 8.38: each built-in model set apart from the copy with the models, and its licence, published beside it
           for f in "$RUNNER_TEMP/apart"/*; do if [ -f "$f" ]; then set -- "$@" "$f" "$(basename "$f")"; fi; done
           OBSOLETE="${APP_FILE}-Windows.zip ${APP_FILE}-Windows-no-model.zip $GONE" bash tools/publish_release.sh Windows "$@"
+
+      - name: Say where to download it
+        shell: bash
+        run: |
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Download:** [the Releases page](https://github.com/${GITHUB_REPOSITORY}/releases/latest) · or **ingenium-windows-setup** under Artifacts on this page" >> "$GITHUB_STEP_SUMMARY"
