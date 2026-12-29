@@ -3937,6 +3937,89 @@ class IngeniumApi(_LiteWindows):
     def tools_show(self, path):
         return _tools_show_847(path)
 
+    # 9.03: Opes, further (app_opes_903.py): add-ons, scenes from recipes, the queue, Made in Opes, room, newer versions
+    def tools_addons(self, tid=None):
+        return _opes_addons_903(tid)
+
+    def tools_addon_get(self, aid, tid=None, opts=None):
+        return _opes_addon_get_903(aid, tid, opts)
+
+    def tools_addon_remove(self, aid, tid=None):
+        return _opes_addon_remove_903(aid, tid)
+
+    def tools_addons_back(self, tid=None):
+        return _opes_addons_back_903(tid)
+
+    def tools_scene(self, recipe, opts=None):
+        return _opes_scene_903(recipe, opts)
+
+    def tools_queue(self):
+        return _opes_queue_903()
+
+    def tools_queue_job(self, jid):
+        return _opes_queue_job_903(jid)
+
+    def tools_queue_pause(self, jid):
+        return _opes_queue_hold_903(jid, True)
+
+    def tools_queue_resume(self, jid):
+        return _opes_queue_hold_903(jid, False)
+
+    def tools_queue_stop(self, jid):
+        return _opes_queue_stop_903(jid)
+
+    def tools_settings(self, change=None):
+        return _opes_settings_903(change)
+
+    def tools_works(self):
+        return _opes_works_903()
+
+    def tools_work(self, wid):
+        return _opes_work_903(wid)
+
+    def tools_work_larger(self, wid):
+        return _opes_work_larger_903(wid)
+
+    def tools_work_open(self, wid, look=None):
+        return _opes_work_open_903(wid, look)
+
+    def tools_work_show(self, wid):
+        return _opes_work_show_903(wid)
+
+    def tools_work_save(self, wid, pic=None):
+        return _opes_work_save_903(getattr(self, "_main_window", None), wid, pic)
+
+    def tools_work_remove(self, wid):
+        return _opes_work_remove_903(wid)
+
+    def tools_disk(self):
+        return _opes_disk_903()
+
+    # 9.04: Opes, the programs beside Blender (app_opes_904.py): Krita, Inkscape, FFmpeg, glTF Transform
+    def tools_prog_open(self, tid):
+        return _opes_open_904(tid)
+
+    def tools_work_in(self, wid, tid, look="day"):
+        return _opes_open_with_904(tid, wid, look)
+
+    def tools_film(self, wid, opts=None):
+        return _opes_film_904(wid, opts)
+
+    def tools_film_show(self, wid):
+        return _opes_film_show_904(wid)
+
+    def tools_svg_png(self, path=None):
+        return _opes_svg_png_904(getattr(self, "_main_window", None), path)
+
+    def tools_lighten(self, path=None):
+        return _opes_lighten_904(getattr(self, "_main_window", None), path)
+
+    def tools_clear(self):
+        return _opes_clear_903()
+
+    def tools_newer(self):
+        return _opes_newer_903()
+
     # 7.95: the computer and its screen stay awake while the page works (app_awake_795.py)
     def keep_awake(self, on, screen=True):
         return _awake_page_795(on, screen)
@@ -4671,6 +4754,89 @@ class IngeniumApiSingle(_LiteWindows):
 
     def tools_show(self, path):
         return _tools_show_847(path)
+
+    # 9.03: Opes, further (app_opes_903.py): add-ons, scenes from recipes, the queue, Made in Opes, room, newer versions
+    def tools_addons(self, tid=None):
+        return _opes_addons_903(tid)
+
+    def tools_addon_get(self, aid, tid=None, opts=None):
+        return _opes_addon_get_903(aid, tid, opts)
+
+    def tools_addon_remove(self, aid, tid=None):
+        return _opes_addon_remove_903(aid, tid)
+
+    def tools_addons_back(self, tid=None):
+        return _opes_addons_back_903(tid)
+
+    def tools_scene(self, recipe, opts=None):
+        return _opes_scene_903(recipe, opts)
+
+    def tools_queue(self):
+        return _opes_queue_903()
+
+    def tools_queue_job(self, jid):
+        return _opes_queue_job_903(jid)
+
+    def tools_queue_pause(self, jid):
+        return _opes_queue_hold_903(jid, True)
+
+    def tools_queue_resume(self, jid):
+        return _opes_queue_hold_903(jid, False)
+
+    def tools_queue_stop(self, jid):
+        return _opes_queue_stop_903(jid)
+
+    def tools_settings(self, change=None):
+        return _opes_settings_903(change)
+
+    def tools_works(self):
+        return _opes_works_903()
+
+    def tools_work(self, wid):
+        return _opes_work_903(wid)
+
+    def tools_work_larger(self, wid):
+        return _opes_work_larger_903(wid)
+
+    def tools_work_open(self, wid, look=None):
+        return _opes_work_open_903(wid, look)
+
+    def tools_work_show(self, wid):
+        return _opes_work_show_903(wid)
+
+    def tools_work_save(self, wid, pic=None):
+        return _opes_work_save_903(getattr(self, "_main_window", None), wid, pic)
+
+    def tools_work_remove(self, wid):
+        return _opes_work_remove_903(wid)
+
+    def tools_disk(self):
+        return _opes_disk_903()
+
+    # 9.04: Opes, the programs beside Blender (app_opes_904.py): Krita, Inkscape, FFmpeg, glTF Transform
+    def tools_prog_open(self, tid):
+        return _opes_open_904(tid)
+
+    def tools_work_in(self, wid, tid, look="day"):
+        return _opes_open_with_904(tid, wid, look)
+
+    def tools_film(self, wid, opts=None):
+        return _opes_film_904(wid, opts)
+
+    def tools_film_show(self, wid):
+        return _opes_film_show_904(wid)
+
+    def tools_svg_png(self, path=None):
+        return _opes_svg_png_904(getattr(self, "_main_window", None), path)
+
+    def tools_lighten(self, path=None):
+        return _opes_lighten_904(getattr(self, "_main_window", None), path)
+
+    def tools_clear(self):
+        return _opes_clear_903()
+
+    def tools_newer(self):
+        return _opes_newer_903()
 
     # 7.95: the computer and its screen stay awake while the page works (app_awake_795.py)
     def keep_awake(self, on, screen=True):
@@ -10873,6 +11039,64 @@ _TOOLS_847 = {
         "any": ("2.0.18", "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"
                           "/add-on-mpfb-v2.0.18.zip", 45956992, "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad")}},
 }
+class _Hosts904(tuple):
+    """9.04: the hosts a program comes from. With mirrors, any host may serve it: its size and SHA-256, written here from its makers'
+    own list, decide. The first host named is the one for this computer (FFmpeg comes from one builder on a Mac, another on Windows)."""
+    def __new__(cls, hosts, mirrors=False, by=None):
+        o = tuple.__new__(cls, hosts)
+        o.mirrors, o.by = mirrors, dict(by or {})
+        return o
+
+    def __contains__(self, h):
+        return bool(h) and (self.mirrors or tuple.__contains__(self, h))
+
+    def __getitem__(self, i):
+        if i == 0 and self.by:
+            try:
+                h = self.by.get(_tools_plat_847())
+                if h:
+                    return h
+            except Exception:
+                pass
+        return tuple.__getitem__(self, i)
+
+
+_KDE_904 = "https://download.kde.org/stable/krita/6.0.5/"
+_INK_904 = "https://media.inkscape.org/dl/resources/file/"
+_NODE_904 = "https://nodejs.org/dist/v26.15.1/"
+_OPES_PROGS_904 = {
+    "krita": {"name": "Krita", "hosts": _Hosts904(("download.kde.org",), mirrors=True), "builds": {
+        "mac-arm64": ("6.0.5", _KDE_904 + "krita-6.0.5-signed.dmg", 416511889, "5876ffb254b7f3b08fb7ce2849894dfe2e90d91c3fbf0ce499f76bc4396b97c6"),
+        "mac-x64": ("6.0.5", _KDE_904 + "krita-6.0.5-signed.dmg", 416511889, "5876ffb254b7f3b08fb7ce2849894dfe2e90d91c3fbf0ce499f76bc4396b97c6"),
+        "win-x64": ("6.0.5", _KDE_904 + "krita-x64-6.0.5.zip", 253009699, "94e980e55a3841e4b5222e283bbaa604ebb44df94aef6eceb069642e0994b484")},
+        "list": "{url}.sha256", "mac": ("krita.app", "krita"), "win": "krita.exe", "cli": None},
+    "inkscape": {"name": "Inkscape", "hosts": _Hosts904(("media.inkscape.org",)), "builds": {
+        "mac-arm64": ("1.4.4", _INK_904 + "Inkscape-1.4.4_arm64.dmg", 156920591, "eacca94ab01e59467cdd5452a2867c3734450f9a4cfb3346956cc9b07f34f3f1"),
+        "mac-x64": ("1.4.4", _INK_904 + "Inkscape-1.4.4_x86_64.dmg", 160146603, "17ff9f49b60115237cad9b60605950e26b11b04600e726a4513224aa373aee11"),
+        "win-x64": ("1.4.4", _INK_904 + "inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed.msi", 138498048,
+                    "25c67a2e4b8d83deade457b1291801921d3cf78c05bc0232521d52ab9a8b37ef")},
+        "list": "https://media.inkscape.org/media/resources/sigs/{name}.sha256", "mac": ("Inkscape.app", "inkscape"), "win": "inkscape.exe",
+        "cli": {"mac": "inkscape", "win": "inkscape.com"}, "try": (["--version"], "Inkscape")},
+    "ffmpeg": {"name": "FFmpeg", "hosts": _Hosts904(("ffmpeg.martin-riedl.de", "www.gyan.dev"),
+                                                    by={"mac-arm64": "ffmpeg.martin-riedl.de", "mac-x64": "ffmpeg.martin-riedl.de", "win-x64": "www.gyan.dev"}),
+               "builds": {
+        "mac-arm64": ("9.1", "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip", 28623086,
+                      "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1"),
+        "mac-x64": ("9.1", "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip", 34064287,
+                    "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e"),
+        "win-x64": ("9.1", "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip", 119467219,
+                    "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd")},
+        "list": "{url}.sha256", "mac": None, "win": "ffmpeg.exe", "cli": {"mac": "ffmpeg", "win": "ffmpeg.exe"},
+        "try": (["-version"], "ffmpeg version")},
+    "gltf": {"name": "glTF Transform", "hosts": _Hosts904(("nodejs.org",)), "builds": {
+        "mac-arm64": ("4.5.1", _NODE_904 + "node-v26.15.1-darwin-arm64.tar.gz", 58495756, "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"),
+        "mac-x64": ("4.5.1", _NODE_904 + "node-v26.15.1-darwin-x64.tar.gz", 60010689, "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"),
+        "win-x64": ("4.5.1", _NODE_904 + "node-v26.15.1-win-x64.zip", 41382715, "d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e"),
+        "win-arm64": ("4.5.1", _NODE_904 + "node-v26.15.1-win-arm64.zip", 36992411, "41319cc1ed09ff2ec785fcc23343867d03e9479c5ebed3546a7fa50fb220729a")},
+        "list": _NODE_904 + "SHASUMS256.txt", "mac": None, "win": None, "cli": None, "node": "v26.15.1",
+        "package": "@gltf-transform/cli@4.5.1"},
+}
+_TOOLS_847.update(_OPES_PROGS_904)
 _TOOLS_LOCK_847 = threading.RLock()
 _TOOLS_GETS_847 = {}     # a tool being got: stage, pct, done, ok, why, and its stop
 _TOOLS_RUNS_847 = {}     # a render: n, N, line, done, ok, out, why, and its process
@@ -11156,6 +11380,8 @@ def _tools_listed_847(tid, b):
                     if parts[0].lower() != sha:
                         raise ValueError("the list its makers publish gives another fingerprint for this file: nothing was got")
                     return "list"
+        elif tid in _OPES_PROGS_904:
+            return _opes_listed_904(tid, b)
         elif tid == "mpfb":
             j = json.loads(_tools_small_get_847("https://extensions.blender.org/api/v1/extensions/").decode("utf-8"))
             for e in (j.get("data") or []) if isinstance(j, dict) else []:
@@ -11263,6 +11489,8 @@ def _tools_unpack_847(tid, version, plat, part, root, say):
     """Blender unpacked into its own folder and tried; MPFB added to the Blender kept here."""
     if tid == "mpfb":
         return _tools_mpfb_847(part, root, say)
+    if tid in _OPES_PROGS_904:
+        return _opes_unpack_904(tid, version, plat, part, root, say)
     dest = root / ("blender45" if tid == "blender45" else "blender") / version
     if dest.exists():
         shutil.rmtree(str(dest))
@@ -11402,6 +11630,8 @@ def _tools_open_847(tid):
     tid = str(tid or "")
     if tid not in _TOOLS_847:
         return {"ok": False, "why": "Opes does not know that tool"}
+    if tid in _OPES_PROGS_904:
+        return _opes_open_904(tid)
     use, b = _tools_rec_866("blender45" if tid == "blender45" else "blender")
     if not b:
         return {"ok": False, "why": ("Blender 4.5 LTS" if tid == "blender45" else "Blender") + " is not kept on this computer yet"}
@@ -11430,6 +11660,8 @@ def _tools_remove_847(tid):
     _tools_cancel_847(tid)
     root = _tools_dir_847()
     folder = root / "blender45" if tid == "blender45" else root / "blender" if tid == "blender" else root / "blender" / "user" / "extensions" / "user_default" / "mpfb"
+    if tid in _OPES_PROGS_904:
+        folder = root / tid   # 9.04: a program's own folder, every version in it
     try:
         if folder.exists():
             shutil.rmtree(str(folder))
@@ -11576,6 +11808,1292 @@ def _tools_show_847(path):
             subprocess.Popen(["xdg-open", os.path.dirname(path)])
         return {"ok": True}
     except Exception as e:
+        return {"ok": False, "why": str(e)[:200]}
+
+
+# ---------------------------------------------------------------- 9.03: Opes, further (app_opes_903.py)
+# Blender's add-ons from its own platform: the version, size and SHA-256 its list (extensions.blender.org/api/v1/extensions/) gave on
+# 29 December 2026; the address is the platform's own, and it sends the file from its own address.
+def _opes_addon_903(name, version, lic, maker, need, sha, file, size, what):
+    return {"name": name, "version": version, "lic": lic, "maker": maker, "min": need, "sha": sha, "size": size, "what": what,
+            "url": "https://extensions.blender.org/download/sha256:%s/%s" % (sha, file)}
+
+
+_OPES_ADDONS_903 = {
+    "antlandscape": _opes_addon_903("A.N.T. Landscape", "0.2.0", "GPL 2.0 or later", "Blender's community", "4.2.0",
+                                    "230571bc14c50952f3af99b70fdb365cf0cee503382975dc38149407a5a4c8c0", "add-on-antlandscape-v0.2.0.zip",
+                                    60899, "Mountains, valleys and seas of hills, from noise"),
+    "sapling_tree_gen": _opes_addon_903("Sapling Tree Gen", "1.3.4", "GPL 3.0 or later", "Brad Chamberlain", "5.2.0",
+                                        "159b559d6502fa5b730f40b4fda993aa5ad3e734efa932175eec36e8d2319ec1",
+                                        "add-on-sapling-tree-gen-v1.3.4.zip", 40597960, "Trees grown from a few numbers, with leaves and wind"),
+    "archimesh": _opes_addon_903("Archimesh", "1.2.5", "GPL 2.0 or later", "Blender's community", "4.2.0",
+                                 "44745a86dd472e296e06cd45c511e002a1105512a73009cb0018c87611d18d87", "add-on-archimesh-v1.2.5.zip",
+                                 323488, "Rooms, doors, windows, stairs and roofs"),
+    "extra_mesh_objects": _opes_addon_903("Extra Mesh Objects", "0.4.1", "GPL 3.0 or later", "Blender's community", "4.2.0",
+                                          "c85ce4bb2820d5af26b4dad66bf1a0fdeb4bfeffc668c5e4f098f1e416ed434b",
+                                          "add-on-extra-mesh-objects-v0.4.1.zip", 133442, "More shapes to start from: gems, gears, pipes"),
+    "sun_position": _opes_addon_903("Sun Position", "4.4.0", "GPL 3.0 or later", "pioverfour", "4.2.0",
+                                    "b8a83c2ff04fad709687de51065faf6add52e824ec06fef22b4a95fe98955856", "add-on-sun-position-v4.4.0.zip",
+                                    26592, "The true sun of a place, a day and an hour"),
+    "looptools": _opes_addon_903("LoopTools", "4.7.7", "GPL 2.0 or later", "Blender's community", "4.2.0",
+                                 "ff1ca3b3fff73094379da8b1fa2c1acbc9d88d26b7dfc73bb9de5941a6b50108", "add-on-looptools-v4.7.7.zip",
+                                 30534, "Tools for shaping a model: circles, curves, bridges"),
+}
+_OPES_LOCK_903 = threading.RLock()
+_OPES_Q_903 = []          # the queue: one render at a time
+_OPES_W_903 = []          # its worker, while it runs
+_OPES_SCENE_903 = '"""Opes\'s own scene script (Ingenium 9.03, Phaistos 3.97): a scene recipe made into a Blender scene, and rendered.\n\nHer approval (29 December 2026) of the recommendation "Chat makes 3D in Blender": "Chat turns your request into a scene recipe. A recipe is\na short list of what to place: shapes, materials, light, camera and size. Opes hands the recipe to its own fixed Blender script. Only that\nscript builds the scene. Chat never runs code of its own inside Blender."\n\nSo this is the only script that builds a scene in Opes. A recipe is data (a JSON file), never code: what to place, of what, where; the\nlight, the sky, the ground, the camera and the size. Every value is checked here again (the app checks it first): a name from the lists\nbelow or nothing, every number held between its limits, at most 80 shapes and 12 lights, words only as the words of a text shape. The\napp runs it, with the computer\'s own Blender kept by Opes, in the background:\n\n  blender -b --factory-startup -noaudio --python-exit-code 3 --python opes_scene.py -- RECIPE OUT QUALITY LOOK CORES GPU\n\n  RECIPE   the recipe (JSON)            OUT    the work\'s folder        QUALITY  look (a quick look) or final (the full picture)\n  LOOK     day or night                 CORES  processor cores for Cycles (0: all)            GPU  1: the graphics chip, if Cycles can\nIt writes OUT/<look>_<quality>.png (with two smaller copies as JPEGs, _thumb for the gallery\'s tile and _view to look at), OUT/scene_<look>.blend\n(the scene, kept) and OUT/made_<look>_<quality>.json (what made it)."""\nimport bpy, json, math, os, sys, time\n\nT0 = time.time()\nargv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []\nif len(argv) < 4:\n    print("OPES: needs RECIPE OUT QUALITY LOOK [CORES] [GPU]")\n    sys.exit(2)\nRECIPE, OUT, QUALITY, LOOK = argv[0], argv[1], argv[2], argv[3]\nCORES = int(argv[4]) if len(argv) > 4 and argv[4].isdigit() else 0\nGPU = len(argv) > 5 and argv[5] == "1"\nQUALITY = "final" if QUALITY == "final" else "look"\nNIGHT = LOOK == "night"\nWARN = []\n\nwith open(RECIPE, encoding="utf-8") as fh:\n    R = json.load(fh)\nif not isinstance(R, dict):\n    R = {}\n\n# ---------------------------------------------------------------- the checks: names from the lists, numbers between their limits\nSHAPES = ("cube", "box", "sphere", "cylinder", "cone", "pyramid", "torus", "plane", "disc", "ico", "monkey", "text", "column", "arch",\n          "tree", "rock")\nPRESETS = ("plain", "marble", "gold", "silver", "bronze", "copper", "glass", "stone", "wood", "water", "grass", "sand", "terracotta",\n           "lapis", "porcelain", "velvet", "mirror", "emerald", "ruby", "sapphire", "ivory", "obsidian", "light")\nSIZES = {"head": (2400, 900), "wide": (1920, 1080), "square": (1400, 1400), "phone": (1170, 2532), "ring": (4096, 2048)}\nGROUNDS = ("none", "floor", "water", "hills", "sand", "grass", "stone", "marble")\n\n\ndef num(v, lo, hi, d):\n    try:\n        v = float(v)\n    except Exception:\n        return d\n    if v != v or v in (float("inf"), float("-inf")):\n        return d\n    return max(lo, min(hi, v))\n\n\ndef vec(v, d, lo=-500.0, hi=500.0):\n    if isinstance(v, (int, float)):\n        v = [v, v, v]\n    if not isinstance(v, (list, tuple)) or len(v) != 3:\n        return tuple(d)\n    return tuple(num(v[i], lo, hi, d[i]) for i in range(3))\n\n\ndef col(v, d):\n    """#rrggbb (or #rgb) into linear red, green and blue, as Blender\'s colours are"""\n    s = str(v or "").strip().lstrip("#")\n    if len(s) == 3:\n        s = "".join(c * 2 for c in s)\n    try:\n        if len(s) != 6:\n            raise ValueError\n        c = [int(s[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]\n    except Exception:\n        c = list(d)\n\n    def lin(x):\n        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4\n    return (lin(c[0]), lin(c[1]), lin(c[2]), 1.0)\n\n\ndef word(v, allowed, d):\n    v = str(v or "").strip().lower()\n    return v if v in allowed else d\n\n\ndef text(v, n):\n    return "".join(ch for ch in str(v or "") if ch.isprintable())[:n]\n\n\n# ---------------------------------------------------------------- an empty scene\nfor ob in list(bpy.data.objects):\n    bpy.data.objects.remove(ob, do_unlink=True)\nfor coll in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.curves):\n    for d in list(coll):\n        if d.users == 0:\n            coll.remove(d)\nSC = bpy.context.scene\nSC.unit_settings.system = "METRIC"\n\n\ndef link(ob):\n    if ob.name not in SC.collection.objects:\n        SC.collection.objects.link(ob)\n    return ob\n\n\n# ---------------------------------------------------------------- materials, each a Principled surface, some with patterns of their own\ndef bsdf(m):\n    nt = m.node_tree\n    b = nt.nodes.get("Principled BSDF")\n    if b is None:\n        b = nt.nodes.new("ShaderNodeBsdfPrincipled")\n        out = nt.nodes.get("Material Output") or nt.nodes.new("ShaderNodeOutputMaterial")\n        nt.links.new(b.outputs[0], out.inputs[0])\n    return b\n\n\ndef put(b, name, value):\n    i = b.inputs.get(name)\n    if i is not None:\n        try:\n            i.default_value = value\n        except Exception:\n            pass\n\n\ndef coord(nt, scale):\n    tc = nt.nodes.new("ShaderNodeTexCoord")\n    mp = nt.nodes.new("ShaderNodeMapping")\n    mp.inputs["Scale"].default_value = (scale, scale, scale)\n    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])\n    return mp.outputs["Vector"]\n\n\ndef ramp(nt, src, stops):\n    r = nt.nodes.new("ShaderNodeValToRGB")\n    els = r.color_ramp.elements\n    while len(els) > 2:\n        els.remove(els[-1])\n    for i, (pos, c) in enumerate(stops):\n        e = els[i] if i < len(els) else els.new(pos)\n        e.position = pos\n        e.color = c\n    nt.links.new(src, r.inputs["Fac"])\n    return r.outputs["Color"]\n\n\ndef bump(nt, b, src, strength, dist=0.02):\n    bp = nt.nodes.new("ShaderNodeBump")\n    bp.inputs["Strength"].default_value = strength\n    bp.inputs["Distance"].default_value = dist\n    nt.links.new(src, bp.inputs["Height"])\n    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])\n\n\ndef shade(c, k):\n    return (c[0] * k, c[1] * k, c[2] * k, 1.0)\n\n\nGLOWS = []      # the glowing materials: brighter by night, as lit windows and lanterns are\n\n\ndef material(spec, d="plain"):\n    if isinstance(spec, str):\n        spec = {"preset": spec}\n    if not isinstance(spec, dict):\n        spec = {}\n    pre = word(spec.get("preset") or spec.get("kind"), PRESETS, d)\n    base = {"plain": "#c9c3b8", "marble": "#efebe4", "gold": "#e8b94c", "silver": "#dcdfe4", "bronze": "#b0793f", "copper": "#c9774e",\n            "glass": "#ffffff", "stone": "#8f887b", "wood": "#8a5a33", "water": "#1d4250", "grass": "#4f7a32", "sand": "#d8c08e",\n            "terracotta": "#b8613c", "lapis": "#21408f", "porcelain": "#f4f1ea", "velvet": "#5b2a6e", "mirror": "#eeeeee",\n            "emerald": "#2fa36b", "ruby": "#c21f3a", "sapphire": "#2347b8", "ivory": "#efe6d2", "obsidian": "#141218",\n            "light": "#ffd9a0"}[pre]\n    c = col(spec.get("color"), col(base, (0.8, 0.8, 0.8))[:3]) if spec.get("color") else col(base, (0.8, 0.8, 0.8))\n    m = bpy.data.materials.new("opes_" + pre)\n    m.use_nodes = True\n    nt = m.node_tree\n    b = bsdf(m)\n    put(b, "Base Color", c)\n    rough = {"gold": 0.22, "silver": 0.18, "bronze": 0.34, "copper": 0.28, "glass": 0.0, "marble": 0.14, "water": 0.03,\n             "porcelain": 0.1, "mirror": 0.01, "obsidian": 0.06, "emerald": 0.0, "ruby": 0.0, "sapphire": 0.0, "lapis": 0.38,\n             "ivory": 0.34, "wood": 0.55, "terracotta": 0.78, "stone": 0.86, "grass": 0.92, "sand": 0.96, "velvet": 0.9}.get(pre, 0.5)\n    metal = 1.0 if pre in ("gold", "silver", "bronze", "copper", "mirror") else 0.0\n    put(b, "Metallic", num(spec.get("metal"), 0, 1, metal))\n    put(b, "Roughness", num(spec.get("rough"), 0, 1, rough))\n    glass = 1.0 if pre in ("glass", "emerald", "ruby", "sapphire") else 0.0\n    glass = num(spec.get("glass"), 0, 1, glass)\n    if glass > 0:\n        put(b, "Transmission Weight", glass)\n        put(b, "IOR", {"emerald": 1.57, "ruby": 1.76, "sapphire": 1.77}.get(pre, 1.45))\n    if pre == "porcelain":\n        put(b, "Coat Weight", 0.6)\n    if pre == "velvet":\n        put(b, "Sheen Weight", 1.0)\n    if pre == "ivory":\n        put(b, "Subsurface Weight", 0.12)\n    # patterns\n    if pre == "marble":\n        v = coord(nt, 0.6)\n        wv = nt.nodes.new("ShaderNodeTexWave")\n        wv.inputs["Scale"].default_value = 1.6\n        wv.inputs["Distortion"].default_value = 9.0\n        wv.inputs["Detail"].default_value = 6.0\n        nt.links.new(v, wv.inputs["Vector"])\n        nt.links.new(ramp(nt, wv.outputs["Fac"], [(0.0, shade(c, 1.0)), (0.86, shade(c, 0.97)), (0.97, shade(c, 0.55)), (1.0, shade(c, 0.8))]),\n                     b.inputs["Base Color"])\n    elif pre in ("stone", "sand", "grass", "terracotta"):\n        v = coord(nt, {"stone": 1.8, "sand": 4.0, "grass": 2.6, "terracotta": 3.0}[pre])\n        nz = nt.nodes.new("ShaderNodeTexNoise")\n        nz.inputs["Scale"].default_value = 3.0\n        nz.inputs["Detail"].default_value = 8.0\n        nt.links.new(v, nz.inputs["Vector"])\n        k = {"stone": 0.6, "sand": 0.82, "grass": 0.6, "terracotta": 0.8}[pre]\n        nt.links.new(ramp(nt, nz.outputs["Fac"], [(0.3, shade(c, k)), (0.7, shade(c, 1.15))]), b.inputs["Base Color"])\n        bump(nt, b, nz.outputs["Fac"], {"stone": 0.45, "sand": 0.25, "grass": 0.3, "terracotta": 0.2}[pre])\n    elif pre == "wood":\n        v = coord(nt, 1.2)\n        wv = nt.nodes.new("ShaderNodeTexWave")\n        wv.wave_type = "RINGS"\n        wv.inputs["Scale"].default_value = 3.0\n        wv.inputs["Distortion"].default_value = 4.0\n        nt.links.new(v, wv.inputs["Vector"])\n        nt.links.new(ramp(nt, wv.outputs["Fac"], [(0.2, shade(c, 0.7)), (0.8, shade(c, 1.2))]), b.inputs["Base Color"])\n        bump(nt, b, wv.outputs["Fac"], 0.08)\n    elif pre == "water":\n        v = coord(nt, 0.4)\n        nz = nt.nodes.new("ShaderNodeTexNoise")\n        nz.inputs["Scale"].default_value = 6.0\n        nz.inputs["Detail"].default_value = 4.0\n        nt.links.new(v, nz.inputs["Vector"])\n        bump(nt, b, nz.outputs["Fac"], 0.12, 0.05)\n    elif pre == "lapis":\n        v = coord(nt, 4.0)\n        vo = nt.nodes.new("ShaderNodeTexVoronoi")\n        vo.inputs["Scale"].default_value = 9.0\n        nt.links.new(v, vo.inputs["Vector"])\n        mix = ramp(nt, vo.outputs["Distance"], [(0.0, col("#e8c25a", (1, 1, 1))), (0.05, c), (1.0, shade(c, 0.85))])\n        nt.links.new(mix, b.inputs["Base Color"])\n    glow = num(spec.get("glow"), 0, 40, 8.0 if pre == "light" else 0.0)\n    if glow > 0:\n        gc = col(spec.get("glowColor"), c[:3]) if spec.get("glowColor") else c\n        put(b, "Emission Color", gc)\n        put(b, "Emission Strength", glow)\n        GLOWS.append((b, glow))\n    return m\n\n\ndef give(ob, m):\n    if ob.data is not None and hasattr(ob.data, "materials"):\n        ob.data.materials.clear()\n        ob.data.materials.append(m)\n\n\ndef smooth(ob):\n    if ob.type == "MESH":\n        for p in ob.data.polygons:\n            p.use_smooth = True\n\n\n# ---------------------------------------------------------------- the shapes\ndef prim(kind):\n    o = bpy.ops.mesh\n    if kind in ("cube", "box"):\n        o.primitive_cube_add(size=1.0)\n    elif kind == "sphere":\n        o.primitive_uv_sphere_add(radius=0.5, segments=64, ring_count=32)\n    elif kind == "cylinder":\n        o.primitive_cylinder_add(vertices=64, radius=0.5, depth=1.0)\n    elif kind == "cone":\n        o.primitive_cone_add(vertices=64, radius1=0.5, radius2=0.0, depth=1.0)\n    elif kind == "pyramid":\n        o.primitive_cone_add(vertices=4, radius1=0.7071, radius2=0.0, depth=1.0, rotation=(0, 0, math.pi / 4))\n        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)\n    elif kind == "torus":\n        o.primitive_torus_add(major_radius=0.5, minor_radius=0.14, major_segments=72, minor_segments=24)\n    elif kind == "plane":\n        o.primitive_plane_add(size=1.0)\n    elif kind == "disc":\n        o.primitive_circle_add(vertices=64, radius=0.5, fill_type="NGON")\n    elif kind == "ico":\n        o.primitive_ico_sphere_add(subdivisions=1, radius=0.5)\n    elif kind == "monkey":\n        o.primitive_monkey_add(size=1.0)\n    ob = bpy.context.active_object\n    if kind not in ("cube", "box", "pyramid", "plane", "disc", "ico"):\n        smooth(ob)\n    return ob\n\n\ndef join(parts, name):\n    for p in parts:\n        p.select_set(False)\n    for p in parts:\n        p.select_set(True)\n    bpy.context.view_layer.objects.active = parts[0]\n    bpy.ops.object.join()\n    ob = bpy.context.active_object\n    ob.name = name\n    return ob\n\n\ndef column(h, m):\n    """a column of the old kind: its base, its fluted shaft narrowing a little, and its capital"""\n    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.62, depth=0.16, location=(0, 0, 0.08))\n    a = bpy.context.active_object\n    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.55, depth=0.12, location=(0, 0, 0.22))\n    a2 = bpy.context.active_object\n    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.46, radius2=0.40, depth=h - 0.62, location=(0, 0, 0.28 + (h - 0.62) / 2))\n    s = bpy.context.active_object\n    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.52, depth=0.1, location=(0, 0, h - 0.29))\n    c = bpy.context.active_object\n    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, h - 0.12))\n    ab = bpy.context.active_object\n    ab.scale = (1.22, 1.22, 0.24)\n    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\n    ob = join([a, a2, s, c, ab], "column")\n    for p in ob.data.polygons:\n        p.use_smooth = abs(p.normal.z) < 0.5\n    give(ob, m)\n    return ob\n\n\ndef arch(w, h, t, m):\n    """an arch: two piers and a half ring over them"""\n    r = w / 2.0\n    parts = []\n    for sx in (-1, 1):\n        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx * (r - t / 2), 0, (h - r) / 2))\n        p = bpy.context.active_object\n        p.scale = (t, t, max(0.01, h - r))\n        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\n        parts.append(p)\n    bpy.ops.mesh.primitive_torus_add(major_radius=r - t / 2, minor_radius=t / 2, major_segments=64, minor_segments=16,\n                                     location=(0, 0, h - r), rotation=(math.pi / 2, 0, 0))\n    ring = bpy.context.active_object\n    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)\n    import bmesh\n    bm = bmesh.new()\n    bm.from_mesh(ring.data)\n    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context="VERTS")\n    bm.to_mesh(ring.data)\n    bm.free()\n    smooth(ring)\n    parts.append(ring)\n    ob = join(parts, "arch")\n    give(ob, m)\n    return ob\n\n\ndef tree(h, m_leaf):\n    """a tree: its trunk, and a crown of leaves in three clouds"""\n    bark = material({"preset": "wood", "color": "#5a3d27"})\n    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.09 * h, radius2=0.05 * h, depth=0.55 * h, location=(0, 0, 0.275 * h))\n    tr = bpy.context.active_object\n    smooth(tr)\n    give(tr, bark)\n    crowns = []\n    import mathutils\n    for k, (dx, dy, dz, rr) in enumerate(((0, 0, 0.66, 0.30), (0.12, 0.08, 0.80, 0.22), (-0.11, -0.06, 0.78, 0.21), (0.02, -0.1, 0.9, 0.17))):\n        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=rr * h, location=(dx * h, dy * h, dz * h))\n        cr = bpy.context.active_object\n        seed = mathutils.Vector((k * 3.1 + len(bpy.data.objects), 1.3, 0.7))\n        for v in cr.data.vertices:   # leaves in clumps, not a ball\n            v.co *= 1.0 + 0.22 * mathutils.noise.noise(v.co * (3.2 / max(0.2, rr * h)) + seed)\n        smooth(cr)\n        give(cr, m_leaf)\n        crowns.append(cr)\n    ob = join([tr] + crowns, "tree")\n    return ob\n\n\ndef rock(m):\n    import mathutils\n    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.5)\n    ob = bpy.context.active_object\n    seed = mathutils.Vector((len(bpy.data.objects) * 1.7, 3.1, 0.4))\n    for v in ob.data.vertices:\n        n = mathutils.noise.noise(v.co * 2.3 + seed)\n        v.co *= 1.0 + 0.28 * n\n        v.co.z *= 0.72\n    smooth(ob)\n    give(ob, m)\n    return ob\n\n\ndef place(spec, i):\n    if not isinstance(spec, dict):\n        return None\n    kind = word(spec.get("shape"), SHAPES, "")\n    if not kind:\n        WARN.append("shape %d: not one Opes knows" % (i + 1))\n        return None\n    size = spec.get("size", 1)\n    sz = vec(size, (1, 1, 1), 0.01, 200.0)\n    at = vec(spec.get("at"), (0, 0, 0))\n    turn = vec(spec.get("turn"), (0, 0, 0), -720, 720)\n    leaf = "grass" if kind == "tree" else "stone" if kind == "rock" else "marble" if kind in ("column", "arch") else "plain"\n    m = material(spec.get("material"), leaf)\n    if kind == "text":\n        bpy.ops.object.text_add()\n        ob = bpy.context.active_object\n        ob.data.body = text(spec.get("text") or "Opes", 40) or "Opes"\n        ob.data.align_x = "CENTER"\n        ob.data.align_y = "BOTTOM"\n        ob.data.extrude = 0.06\n        ob.data.bevel_depth = 0.008\n        ob.rotation_euler = (math.pi / 2, 0, 0)\n        ob.data.size = sz[2] if isinstance(size, (list, tuple)) else sz[0]\n        give(ob, m)\n        ob.location = at\n        if any(turn):\n            ob.rotation_euler = tuple(math.radians(a) for a in turn)\n        return ob\n    if kind == "column":\n        ob = column(sz[2] if isinstance(size, (list, tuple)) else 4.0 * sz[0], m)\n        if isinstance(size, (list, tuple)):\n            ob.scale = (sz[0], sz[1], 1.0)\n    elif kind == "arch":\n        w = sz[0] if isinstance(size, (list, tuple)) else 3.0 * sz[0]\n        h = sz[2] if isinstance(size, (list, tuple)) else 4.0 * sz[0]\n        t = sz[1] if isinstance(size, (list, tuple)) else 0.5 * sz[0]\n        ob = arch(max(0.4, w), max(w / 2 + 0.1, h), max(0.05, min(t, w / 3)), m)\n    elif kind == "tree":\n        ob = tree(sz[2] if isinstance(size, (list, tuple)) else 5.0 * sz[0], m)\n    elif kind == "rock":\n        ob = rock(m)\n        ob.scale = sz\n    else:\n        ob = prim(kind)\n        ob.scale = sz\n        give(ob, m)\n    ob.location = at\n    ob.rotation_euler = tuple(math.radians(a) for a in turn)\n    if spec.get("name"):\n        ob.name = text(spec.get("name"), 40) or ob.name\n    return ob\n\n\n# ---------------------------------------------------------------- the ground\nG = R.get("ground") if isinstance(R.get("ground"), dict) else {"kind": R.get("ground")}\ngk = word(G.get("kind"), GROUNDS, "floor")\nif gk != "none":\n    gm = material({"preset": {"floor": "plain", "hills": "grass"}.get(gk, gk), "color": G.get("color")} if G.get("color") else\n                  {"preset": {"floor": "plain", "hills": "grass"}.get(gk, gk)})\n    if gk == "hills":\n        import mathutils\n        n, span = 180, 260.0\n        verts, faces = [], []\n        for j in range(n + 1):\n            for i in range(n + 1):\n                x, y = -span / 2 + span * i / n, -span / 2 + span * j / n\n                r = math.hypot(x, y)\n                k = max(0.0, min(1.0, (r - 14.0) / 60.0))\n                k = k * k * (3 - 2 * k)\n                z = k * (9.0 * mathutils.noise.noise(mathutils.Vector((x / 46.0, y / 46.0, 0.3))) + 3.0 * k\n                         + 2.2 * mathutils.noise.noise(mathutils.Vector((x / 13.0, y / 13.0, 1.7))))\n                verts.append((x, y, z))\n        for j in range(n):\n            for i in range(n):\n                a = j * (n + 1) + i\n                faces.append((a, a + 1, a + n + 2, a + n + 1))\n        me = bpy.data.meshes.new("hills")\n        me.from_pydata(verts, [], faces)\n        ground = link(bpy.data.objects.new("ground", me))\n        smooth(ground)\n    else:\n        bpy.ops.mesh.primitive_plane_add(size=400.0)\n        ground = bpy.context.active_object\n        ground.name = "ground"\n    give(ground, gm)\n\n# ---------------------------------------------------------------- what stands on it\nobjs = R.get("objects") if isinstance(R.get("objects"), list) else []\nif len(objs) > 80:\n    WARN.append("only the first 80 shapes were placed")\nmade = 0\nfor i, spec in enumerate(objs[:80]):\n    try:\n        if place(spec, i) is not None:\n            made += 1\n    except Exception as e:\n        WARN.append("shape %d: %s" % (i + 1, str(e)[:120]))\n\n# ---------------------------------------------------------------- the sky, by Day and by Night\nSK = R.get("sky") if isinstance(R.get("sky"), dict) else {}\nsun_h = num((SK.get("sun") or {}).get("height") if isinstance(SK.get("sun"), dict) else None, 2, 89, 38)\nsun_t = num((SK.get("sun") or {}).get("turn") if isinstance(SK.get("sun"), dict) else None, -360, 360, 140)\nworld = bpy.data.worlds.new("opes_" + LOOK)\nSC.world = world\nworld.use_nodes = True\nwn = world.node_tree\nfor nd in list(wn.nodes):\n    wn.nodes.remove(nd)\nwout = wn.nodes.new("ShaderNodeOutputWorld")\nbg = wn.nodes.new("ShaderNodeBackground")\nwn.links.new(bg.outputs[0], wout.inputs[0])\nkind = word(SK.get("kind"), ("sky", "color", "studio"), "sky")\nif NIGHT:\n    top, low = col(SK.get("nightTop") or "#04060f", (0, 0, 0)), col(SK.get("nightLow") or "#13204a", (0, 0, 0))\n    strength = 0.55\nelse:\n    top = col(SK.get("top") or ("#f2f0ec" if kind == "studio" else "#3d74c4"), (0.5, 0.6, 0.8))\n    low = col(SK.get("color") or SK.get("low") or ("#ffffff" if kind == "studio" else "#cfe0f1"), (0.8, 0.85, 0.9))\n    strength = 1.0 if kind != "color" else 1.0\nif kind == "color" and not NIGHT:\n    bg.inputs["Color"].default_value = col(SK.get("color") or "#cfd8e2", (0.8, 0.8, 0.8))\nelse:\n    # a sky that is lighter toward the horizon (and, by Night, a field of small stars)\n    tc = wn.nodes.new("ShaderNodeTexCoord")\n    sep = wn.nodes.new("ShaderNodeSeparateXYZ")\n    wn.links.new(tc.outputs["Generated"], sep.inputs[0])\n    # (the direction\'s height: 0 at the horizon, 1 straight up)\n    grad = ramp(wn, sep.outputs["Z"], [(0.0, low), (0.08, low), (0.55, top)])\n    if NIGHT and SK.get("stars", True) is not False:\n        vo = wn.nodes.new("ShaderNodeTexVoronoi")\n        vo.inputs["Scale"].default_value = 150.0\n        wn.links.new(tc.outputs["Generated"], vo.inputs["Vector"])\n        st = ramp(wn, vo.outputs["Distance"], [(0.0, (2.2, 2.1, 1.9, 1)), (0.05, (0, 0, 0, 1))])\n        mx = wn.nodes.new("ShaderNodeMix")\n        mx.data_type = "RGBA"\n        mx.blend_type = "ADD"\n        mx.inputs[0].default_value = 1.0\n        wn.links.new(grad, mx.inputs[6])\n        wn.links.new(st, mx.inputs[7])\n        grad = mx.outputs[2]\n    wn.links.new(grad, bg.inputs["Color"])\nbg.inputs["Strength"].default_value = strength\n\n\ndef aim_rot(frm, to):\n    import mathutils\n    d = mathutils.Vector(to) - mathutils.Vector(frm)\n    if d.length < 1e-6:\n        d = mathutils.Vector((0, 1, 0))\n    return d.to_track_quat("-Z", "Y").to_euler()\n\n\n# the sun, or the moon (from the other side of the sky, cool and faint)\nsl = bpy.data.lights.new("sun" if not NIGHT else "moon", "SUN")\nif NIGHT:\n    sl.energy = 0.22\n    sl.color = (0.72, 0.8, 1.0)\n    sl.angle = math.radians(0.55)\n    h, t = math.radians(34.0), math.radians(sun_t + 180.0)\nelse:\n    sl.energy = num(SK.get("sunPower"), 0, 12, 3.6)\n    sl.color = (1.0, 0.95, 0.88)\n    sl.angle = math.radians(1.2)\n    h, t = math.radians(sun_h), math.radians(sun_t)\nso = link(bpy.data.objects.new(sl.name, sl))\nso.rotation_euler = aim_rot((math.cos(h) * math.sin(t), -math.cos(h) * math.cos(t), math.sin(h)), (0, 0, 0))\n\n# her own lights\nfor i, L in enumerate((R.get("lights") if isinstance(R.get("lights"), list) else [])[:12]):\n    if not isinstance(L, dict):\n        continue\n    lk = word(L.get("kind"), ("sun", "point", "spot", "area"), "point")\n    ld = bpy.data.lights.new("light_%d" % (i + 1), lk.upper())\n    ld.color = col(L.get("color"), (1.0, 0.95, 0.85))[:3]\n    ld.energy = num(L.get("power"), 0, 20 if lk == "sun" else 100000, 4 if lk == "sun" else 600)\n    if lk in ("point", "spot"):\n        ld.shadow_soft_size = num(L.get("size"), 0, 20, 0.25)\n    if lk == "area":\n        ld.size = num(L.get("size"), 0.01, 50, 2.0)\n    if lk == "spot":\n        ld.spot_size = math.radians(num(L.get("angle"), 1, 180, 45))\n    lo = link(bpy.data.objects.new(ld.name, ld))\n    lo.location = vec(L.get("at"), (4, -4, 6))\n    lo.rotation_euler = aim_rot(lo.location, vec(L.get("aim"), (0, 0, 0)))\n\n# glowing things shine more by Night\nif NIGHT:\n    for b, g in GLOWS:\n        put(b, "Emission Strength", min(80.0, g * 2.5))\n\n# ---------------------------------------------------------------- the camera\nCA = R.get("camera") if isinstance(R.get("camera"), dict) else {}\nsize_name = word(R.get("size"), tuple(SIZES), "wide")\ncd = bpy.data.cameras.new("camera")\ncd.lens = num(CA.get("lens"), 12, 200, 35)\ncd.clip_end = 2000.0\nco = link(bpy.data.objects.new("camera", cd))\nco.location = vec(CA.get("at"), (0, -12, 4))\ntarget = vec(CA.get("aim"), (0, 0, 1))\nco.rotation_euler = aim_rot(co.location, target)\nblur = num(CA.get("blur"), 0, 1, 0)\nif blur > 0:\n    cd.dof.use_dof = True\n    import mathutils\n    cd.dof.focus_distance = (mathutils.Vector(target) - co.location).length\n    cd.dof.aperture_fstop = max(0.7, 16.0 * (1.0 - blur))\nif size_name == "ring":\n    cd.type = "PANO"\n    try:\n        cd.panorama_type = "EQUIRECTANGULAR"\n    except Exception:\n        try:\n            cd.cycles.panorama_type = "EQUIRECTANGULAR"\n        except Exception:\n            WARN.append("this Blender could not make a view all round")\n    co.rotation_euler = (math.pi / 2, 0, 0)\nSC.camera = co\n\n# ---------------------------------------------------------------- the render\nw, h = SIZES[size_name]\nif QUALITY == "look":\n    k = min(1.0, 960.0 / max(w, h))\n    w, h = int(w * k), int(h * k)\nRN = SC.render\nRN.engine = "CYCLES"\nRN.resolution_x, RN.resolution_y, RN.resolution_percentage = w, h, 100\nRN.image_settings.file_format = "PNG"\nRN.image_settings.color_mode = "RGB"\nRN.film_transparent = False\ntry:\n    SC.view_settings.view_transform = "AgX"\n    SC.view_settings.look = "AgX - Medium High Contrast" if not NIGHT else "None"\nexcept Exception:\n    pass\ncy = SC.cycles\nRD = R.get("render") if isinstance(R.get("render"), dict) else {}\ncy.samples = 24 if QUALITY == "look" else int(num(RD.get("samples"), 16, 1024, 128))\ncy.use_denoising = True\ncy.max_bounces = 8\ntry:\n    cy.use_adaptive_sampling = True\nexcept Exception:\n    pass\nif CORES > 0:\n    RN.threads_mode = "FIXED"\n    RN.threads = max(1, min(256, CORES))\ndevice = "CPU"\nif GPU:\n    try:\n        pr = bpy.context.preferences.addons["cycles"].preferences\n        for kind_ in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):\n            try:\n                pr.compute_device_type = kind_\n            except Exception:\n                continue\n            pr.get_devices()\n            devs = [d for d in pr.devices if d.type == kind_]\n            if devs:\n                for d in pr.devices:\n                    d.use = d.type == kind_\n                cy.device = "GPU"\n                device = kind_\n                break\n    except Exception as e:\n        WARN.append("the graphics chip could not be used: %s" % str(e)[:80])\nif GPU and device == "CPU":\n    WARN.append("Cycles found no graphics chip it can use here, so the processor drew it")\n\nos.makedirs(OUT, exist_ok=True)\npic = os.path.join(OUT, "%s_%s.png" % (LOOK, QUALITY))\nRN.filepath = pic\nprint("OPES: rendering %dx%d, %d samples, on %s" % (w, h, cy.samples, device), flush=True)\nbpy.ops.render.render(write_still=True)\nblend = os.path.join(OUT, "scene_%s.blend" % LOOK)\ntry:\n    bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True, copy=True)\nexcept Exception as e:\n    WARN.append("the scene could not be kept: %s" % str(e)[:80])\n\n\ndef small(src, dst, width):\n    """a smaller copy, as a JPEG, for the gallery (its tile, and its view)"""\n    try:\n        img = bpy.data.images.load(src, check_existing=False)\n        w0, h0 = img.size\n        if w0 > width:\n            img.scale(width, max(1, int(round(h0 * width / float(w0)))))\n        img.file_format = "JPEG"\n        img.filepath_raw = dst\n        img.save()\n        bpy.data.images.remove(img)\n    except Exception as e:\n        WARN.append("a smaller copy could not be made: %s" % str(e)[:80])\n\n\nsmall(pic, pic[:-4] + "_thumb.jpg", 360)\nsmall(pic, pic[:-4] + "_view.jpg", 1600)\ninfo = {"blender": bpy.app.version_string, "look": LOOK, "quality": QUALITY, "size": [w, h], "samples": cy.samples, "device": device,\n        "shapes": made, "seconds": round(time.time() - T0, 1), "warnings": WARN[:20]}\nwith open(os.path.join(OUT, "made_%s_%s.json" % (LOOK, QUALITY)), "w", encoding="utf-8") as fh:\n    json.dump(info, fh, indent=1)\nprint("OPES: done %s" % pic, flush=True)\n'
+
+
+def _opes_dir_903(*parts):
+    d = _tools_dir_847() / "opes"
+    for x in parts:
+        d = d / x
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _opes_read_903(name, empty):
+    try:
+        with open(str(_opes_dir_903() / name), encoding="utf-8") as fh:
+            v = json.load(fh)
+        return v if isinstance(v, type(empty)) else empty
+    except Exception:
+        return empty
+
+
+def _opes_write_903(path, value):
+    path = pathlib.Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(str(tmp), "w", encoding="utf-8") as fh:
+        json.dump(value, fh, indent=1)
+    os.replace(str(tmp), str(path))
+
+
+def _opes_vers_903(v):
+    out = []
+    for x in re.findall(r"\d+", str(v or ""))[:4]:
+        out.append(int(x))
+    return tuple(out + [0] * (3 - len(out)))
+
+
+def _opes_which_903(tid=None):
+    """The Blender meant: the one asked for, else Blender (5.3, or 4.5 LTS on an Intel Mac), else Blender 4.5 LTS."""
+    if tid in ("blender", "blender45"):
+        return _tools_rec_866(tid)
+    use, b = _tools_rec_866("blender")
+    if b:
+        return use, b
+    return _tools_rec_866("blender45")
+
+
+def _opes_ext_dir_903(use):
+    return _tools_dir_847() / ("blender45" if use == "blender45" else "blender") / "user" / "extensions" / "user_default"
+
+
+def _opes_addons_903(tid=None):
+    try:
+        use, b = _opes_which_903(tid)
+        bv = str(b.get("version", "")) if b else ""
+        ext = _opes_ext_dir_903(use)
+        wanted = _opes_read_903("addons_wanted.json", {}).get(use, [])
+        out = {}
+        for aid, a in _OPES_ADDONS_903.items():
+            e = {"name": a["name"], "version": a["version"], "lic": a["lic"], "maker": a["maker"], "min": a["min"], "what": a["what"],
+                 "size": _tools_mb_847(a["size"]) if a["size"] >= 1e6 else "%d KB" % max(1, round(a["size"] / 1e3)),
+                 "kept": (ext / aid).is_dir(), "fits": (not b) or _opes_vers_903(bv) >= _opes_vers_903(a["min"])}
+            if b and not e["fits"]:
+                e["why"] = "It needs Blender %s or newer; the Blender kept here is %s." % (a["min"], bv)
+            if e["kept"]:
+                try:
+                    m = re.search(r'^\s*version\s*=\s*"([^"]+)"', open(str(ext / aid / "blender_manifest.toml"), encoding="utf-8").read(), re.M)
+                    e["has"] = m.group(1) if m else ""
+                except Exception:
+                    e["has"] = ""
+            with _TOOLS_LOCK_847:
+                g = _TOOLS_GETS_847.get("addon:" + aid)
+                if g and not g["done"]:
+                    e["getting"] = {"stage": g["stage"], "pct": g["pct"]}
+            out[aid] = e
+        return {"ok": True, "blender": {"tid": use, "kept": bool(b), "version": bv}, "addons": out, "wanted": wanted}
+    except Exception:
+        log_problem("tools_addons", sys.exc_info())
+        return {"ok": False, "why": "the add-ons could not be read"}
+
+
+def _opes_wanted_903(use, aid, on):
+    with _OPES_LOCK_903:
+        w = _opes_read_903("addons_wanted.json", {})
+        lst = [x for x in w.get(use, []) if x in _OPES_ADDONS_903 and x != aid]
+        if on:
+            lst.append(aid)
+        w[use] = lst
+        _opes_write_903(_opes_dir_903() / "addons_wanted.json", w)
+
+
+def _opes_listed_addon_903(aid):
+    """Its entry in the platform's list as it is now: (version, url, size, sha) or None."""
+    j = json.loads(_tools_small_get_847("https://extensions.blender.org/api/v1/extensions/", 32 << 20).decode("utf-8"))
+    for e in (j.get("data") or []) if isinstance(j, dict) else []:
+        if isinstance(e, dict) and e.get("id") == aid:
+            h = str(e.get("archive_hash", ""))
+            url = str(e.get("archive_url", ""))
+            if not h.startswith("sha256:") or urllib.parse.urlsplit(url).hostname != "extensions.blender.org":
+                return None
+            return str(e.get("version", "")), url, int(e.get("archive_size") or 0), h[7:].lower(), str(e.get("blender_version_min") or "")
+    return None
+
+
+def _opes_addon_get_903(aid, tid=None, opts=None):
+    aid = str(aid or "")
+    a = _OPES_ADDONS_903.get(aid)
+    if not a:
+        return {"ok": False, "why": "Opes does not know that add-on"}
+    use, b = _opes_which_903(tid)
+    if not b:
+        return {"ok": False, "why": "Blender is needed first: get it, then this"}
+    if _opes_vers_903(b.get("version")) < _opes_vers_903(a["min"]):
+        return {"ok": False, "why": "it needs Blender %s or newer; the Blender kept here is %s" % (a["min"], b.get("version"))}
+    newer = isinstance(opts, dict) and bool(opts.get("newer"))
+    key = "addon:" + aid
+    with _TOOLS_LOCK_847:
+        g = _TOOLS_GETS_847.get(key)
+        if g and not g["done"]:
+            return {"ok": True, "already": True}
+        g = {"stage": "Starting", "pct": 0, "done": False, "ok": False, "why": "", "stop": threading.Event()}
+        _TOOLS_GETS_847[key] = g
+    threading.Thread(target=_opes_addon_run_903, args=(aid, a, use, b, g, newer), name="opes-addon-" + aid, daemon=True).start()
+    return {"ok": True}
+
+
+def _opes_addon_run_903(aid, a, use, b, g, newer):
+    def say(**kw):
+        with _TOOLS_LOCK_847:
+            g.update(kw)
+    try:
+        version, url, size, sha = a["version"], a["url"], a["size"], a["sha"]
+        if newer:
+            say(stage="Reading its makers' list", pct=1)
+            got = _opes_listed_addon_903(aid)
+            if not got:
+                raise RuntimeError("its makers' list does not name it now")
+            has = _opes_addons_903(use).get("addons", {}).get(aid, {}).get("has", "") or version
+            if _opes_vers_903(got[0]) <= _opes_vers_903(has):
+                raise RuntimeError("there is nothing newer than the one kept")
+            if got[4] and _opes_vers_903(b.get("version")) < _opes_vers_903(got[4]):
+                raise RuntimeError("its newest version needs Blender %s or newer" % got[4])
+            version, url, size, sha = got[:4]
+        dl = _tools_dir_847() / "downloads"
+        dl.mkdir(parents=True, exist_ok=True)
+        part = dl / (sha[:16] + ".part")
+        _tools_fetch_847(url, part, size, sha, ("extensions.blender.org",), g, say)
+        z = dl / ("add-on-%s.zip" % aid)   # Blender reads what kind of file it is from its name
+        os.replace(str(part), str(z))
+        try:
+            say(stage="Adding it to Blender", pct=86)
+            r = subprocess.run([b["exe"], "--background", "--command", "extension", "install-file", "--repo", "user_default", "--enable",
+                                str(z)], capture_output=True, text=True, timeout=900, env=_tools_blender_env_847(use), **_tools_quiet_847())
+            if r.returncode != 0 or not (_opes_ext_dir_903(use) / aid).is_dir():
+                raise RuntimeError("Blender did not take it (%s)" % (((r.stderr or "") + (r.stdout or "")).strip()[-240:] or r.returncode))
+        finally:
+            try:
+                z.unlink()
+            except OSError:
+                pass
+        _opes_wanted_903(use, aid, True)
+        _tools_log_847("Added %s %s to Blender %s" % (a["name"], version, b.get("version", "")),
+                       "From extensions.blender.org. Its SHA-256 (%s) matched the one its makers publish. It is on in the Blender kept here."
+                       % sha)
+        say(stage="Added", pct=100, done=True, ok=True)
+    except _InstallStopped:
+        say(stage="Stopped", done=True, ok=False, why="stopped")
+    except Exception as e:
+        log_problem("opes: the add-on %s" % aid, sys.exc_info())
+        why = str(e) or e.__class__.__name__
+        say(stage="Not added", done=True, ok=False, why=why[:300])
+        _tools_log_847("%s was not added" % a["name"], why[:300])
+
+
+def _opes_addon_remove_903(aid, tid=None):
+    aid = str(aid or "")
+    a = _OPES_ADDONS_903.get(aid)
+    if not a:
+        return {"ok": False, "why": "Opes does not know that add-on"}
+    use, b = _opes_which_903(tid)
+    folder = _opes_ext_dir_903(use) / aid
+    try:
+        if b and folder.is_dir():
+            subprocess.run([b["exe"], "--background", "--command", "extension", "remove", "user_default." + aid], capture_output=True,
+                           text=True, timeout=600, env=_tools_blender_env_847(use), **_tools_quiet_847())
+        if folder.is_dir():
+            shutil.rmtree(str(folder))
+    except Exception:
+        log_problem("tools_addon_remove(%s)" % aid, sys.exc_info())
+        return {"ok": False, "why": "some of its files are in use: close Blender, then remove it again"}
+    _opes_wanted_903(use, aid, False)
+    _tools_log_847("Removed %s" % a["name"], "Blender's own command took it off, with its folder.")
+    return {"ok": True}
+
+
+def _opes_addons_back_903(tid=None):
+    use, b = _opes_which_903(tid)
+    if not b:
+        return {"ok": False, "why": "Blender is needed first"}
+    ext = _opes_ext_dir_903(use)
+    started = []
+    for aid in _opes_read_903("addons_wanted.json", {}).get(use, []):
+        if aid in _OPES_ADDONS_903 and not (ext / aid).is_dir():
+            if _opes_addon_get_903(aid, use).get("ok"):
+                started.append(aid)
+    return {"ok": True, "started": started}
+
+
+# ---------------------------------------------------------------- scenes from recipes
+def _opes_plain_903(v, depth=0):
+    """Only plain values: numbers, true and false, short words, short lists and small objects of them"""
+    if depth > 4:
+        return None
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return v if v == v and abs(v) < 1e9 else 0
+    if isinstance(v, str):
+        return "".join(ch for ch in v if ch.isprintable())[:120]
+    if isinstance(v, list):
+        return [_opes_plain_903(x, depth + 1) for x in v[:96]]
+    if isinstance(v, dict):
+        return {str(k)[:24]: _opes_plain_903(x, depth + 1) for k, x in list(v.items())[:32]}
+    return None
+
+
+def _opes_recipe_903(recipe):
+    if isinstance(recipe, str):
+        if len(recipe) > 200000:
+            return None, "the recipe is too long"
+        try:
+            recipe = json.loads(recipe)
+        except Exception:
+            return None, "the recipe is not readable (JSON)"
+    if not isinstance(recipe, dict):
+        return None, "a recipe is a list of what to place, as an object"
+    r = _opes_plain_903(recipe)
+    if len(json.dumps(r)) > 200000:
+        return None, "the recipe is too long"
+    objs = r.get("objects")
+    if objs is not None and not isinstance(objs, list):
+        return None, "objects is a list"
+    if isinstance(objs, list) and len(objs) > 80:
+        r["objects"] = objs[:80]
+    if isinstance(r.get("lights"), list):
+        r["lights"] = r["lights"][:12]
+    return r, ""
+
+
+def _opes_settings_903(change=None):
+    with _OPES_LOCK_903:
+        st = _opes_read_903("settings.json", {})
+        n = os.cpu_count() or 1
+        out = {"cores": int(st.get("cores", 0) or 0), "coresMax": n, "gpu": bool(st.get("gpu", sys.platform == "darwin" and _tools_plat_847() == "mac-arm64")),
+               "when": st.get("when", "now") if st.get("when") in ("now", "night", "plugged") else "now",
+               "night": [int(x) for x in (st.get("night") or [22, 7])][:2] if isinstance(st.get("night"), list) else [22, 7]}
+        if isinstance(change, dict):
+            if "cores" in change:
+                try:
+                    out["cores"] = max(0, min(n, int(change["cores"])))
+                except Exception:
+                    pass
+            if "gpu" in change:
+                out["gpu"] = bool(change["gpu"])
+            if change.get("when") in ("now", "night", "plugged"):
+                out["when"] = change["when"]
+            if isinstance(change.get("night"), list) and len(change["night"]) == 2:
+                try:
+                    out["night"] = [max(0, min(23, int(change["night"][0]))), max(0, min(23, int(change["night"][1])))]
+                except Exception:
+                    pass
+            _opes_write_903(_opes_dir_903() / "settings.json", {k: out[k] for k in ("cores", "gpu", "when", "night")})
+        out["ok"] = True
+        return out
+
+
+def _opes_plugged_903():
+    """On mains power (a computer with no battery always is)."""
+    try:
+        if sys.platform == "darwin":
+            t = subprocess.run(["/usr/bin/pmset", "-g", "batt"], capture_output=True, text=True, timeout=10).stdout
+            return "Battery Power" not in t
+        if sys.platform.startswith("win"):
+            import ctypes
+
+            class _SPS(ctypes.Structure):
+                _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte), ("BatteryLifePercent", ctypes.c_ubyte),
+                            ("SystemStatusFlag", ctypes.c_ubyte), ("BatteryLifeTime", ctypes.c_ulong), ("BatteryFullLifeTime", ctypes.c_ulong)]
+            sps = _SPS()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps)):
+                return sps.ACLineStatus != 0
+            return True
+        base = "/sys/class/power_supply"
+        for name in os.listdir(base) if os.path.isdir(base) else []:
+            try:
+                if open(os.path.join(base, name, "type")).read().strip() == "Mains":
+                    return open(os.path.join(base, name, "online")).read().strip() == "1"
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return True
+
+
+def _opes_when_ok_903(when, st):
+    if when == "night":
+        h = time.localtime().tm_hour
+        a, b = st["night"]
+        return (h >= a or h < b) if a > b else (a <= h < b)
+    if when == "plugged":
+        return _opes_plugged_903()
+    return True
+
+
+def _opes_job_view_903(j, ahead=0):
+    v = {k: j.get(k) for k in ("id", "work", "title", "look", "quality", "when", "state", "n", "N", "line", "why", "at", "began", "ended", "src")}
+    v["ahead"] = ahead
+    return v
+
+
+def _opes_queue_903():
+    with _OPES_LOCK_903:
+        jobs, ahead = [], 0
+        for j in _OPES_Q_903[-40:]:
+            jobs.append(_opes_job_view_903(j, ahead if j["state"] == "waiting" else 0))
+            if j["state"] in ("waiting", "working", "paused"):
+                ahead += 1
+        busy = any(j["state"] in ("waiting", "working", "paused") for j in _OPES_Q_903)
+    return {"ok": True, "jobs": jobs, "busy": busy, "settings": _opes_settings_903()}
+
+
+def _opes_queue_job_903(jid):
+    with _OPES_LOCK_903:
+        ahead = 0
+        for j in _OPES_Q_903:
+            if j["id"] == str(jid or ""):
+                return dict(_opes_job_view_903(j, ahead if j["state"] == "waiting" else 0), ok=True)
+            if j["state"] in ("waiting", "working", "paused"):
+                ahead += 1
+    return {"ok": False, "why": "no such render", "state": "gone"}
+
+
+def _opes_add_job_903(work, title, look, quality, use, when, src):
+    j = {"id": "q%d%03d" % (int(time.time() * 1000), len(_OPES_Q_903) % 1000), "work": work, "title": title, "look": look, "quality": quality,
+         "use": use, "when": when, "state": "waiting", "n": 0, "N": 0, "line": "Waiting its turn", "why": "", "at": int(time.time() * 1000),
+         "began": 0, "ended": 0, "src": src, "proc": None}
+    with _OPES_LOCK_903:
+        _OPES_Q_903.append(j)
+        del _OPES_Q_903[:-200]
+    return j
+
+
+def _opes_kick_903():
+    with _OPES_LOCK_903:
+        if _OPES_W_903 and _OPES_W_903[0].is_alive():
+            return
+        t = threading.Thread(target=_opes_worker_903, name="opes-queue", daemon=True)
+        _OPES_W_903[:] = [t]
+    t.start()
+
+
+def _opes_worker_903():
+    while True:
+        st = _opes_settings_903()
+        with _OPES_LOCK_903:
+            waiting = [j for j in _OPES_Q_903 if j["state"] == "waiting"]
+            held = any(j["state"] in ("working", "paused") for j in _OPES_Q_903)
+        if not waiting:
+            return
+        with _TOOLS_LOCK_847:
+            other = any(not r["done"] for r in _TOOLS_RUNS_847.values())
+        pick = None
+        if not held and not other:
+            for j in waiting:
+                if _opes_when_ok_903(j["when"], st):
+                    pick = j
+                    break
+        if pick is None:
+            with _OPES_LOCK_903:
+                for j in waiting:
+                    if j["when"] == "night":
+                        j["line"] = "Waiting for the night (%02d:00)" % st["night"][0]
+                    elif j["when"] == "plugged":
+                        j["line"] = "Waiting for mains power"
+            time.sleep(15)
+            continue
+        _opes_run_903(pick, st)
+
+
+def _opes_run_903(j, st):
+    def say(**kw):
+        with _OPES_LOCK_903:
+            j.update(kw)
+    use, b = _tools_rec_866(j["use"])
+    if not b:
+        say(state="failed", why="Blender is not kept on this computer now", line="Not drawn", ended=int(time.time() * 1000))
+        return
+    wdir = _opes_dir_903("works", j["work"])
+    script = _opes_dir_903() / "opes_scene.py"
+    with open(str(script), "w", encoding="utf-8") as fh:   # always the script written here, never another
+        fh.write(_OPES_SCENE_903)
+    cmd = [b["exe"], "-b", "--factory-startup", "-noaudio", "--python-exit-code", "3", "--python", str(script), "--",
+           str(wdir / "recipe.json"), str(wdir), j["quality"], j["look"], str(st["cores"]), "1" if st["gpu"] else "0"]
+    if not sys.platform.startswith("win") and os.path.isfile("/usr/bin/nice"):
+        cmd = ["/usr/bin/nice", "-n", "8"] + cmd
+    say(state="working", began=int(time.time() * 1000), line="Building the scene")
+    tail = []
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=_tools_blender_env_847(use),
+                             **_tools_quiet_847(low=True))
+        say(proc=p)
+        for raw in p.stdout:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line:
+                continue
+            tail = (tail + [line])[-14:]
+            m = re.search(r"\bSample (\d+)/(\d+)", line)
+            if m:
+                say(n=int(m.group(1)), N=int(m.group(2)), line="Tracing the light: sample %s of %s" % (m.group(1), m.group(2)))
+            elif line.startswith("OPES: rendering"):
+                say(line="Lighting the scene")
+            elif line.startswith("OPES: done"):
+                say(line="Keeping the picture")
+        rc = p.wait()
+    except Exception as e:
+        log_problem("opes: a scene", sys.exc_info())
+        say(state="failed", why=str(e)[:300], line="Not drawn", ended=int(time.time() * 1000), proc=None)
+        return
+    pic = wdir / ("%s_%s.png" % (j["look"], j["quality"]))
+    if j["state"] == "stopped":
+        say(line="Stopped", ended=int(time.time() * 1000), proc=None)
+        return
+    if rc == 0 and pic.is_file():
+        made = {}
+        try:
+            with open(str(wdir / ("made_%s_%s.json" % (j["look"], j["quality"]))), encoding="utf-8") as fh:
+                made = json.load(fh)
+        except Exception:
+            pass
+        with _OPES_LOCK_903:
+            rec = _opes_record_903(j["work"])
+            rec.setdefault("pictures", {})["%s_%s" % (j["look"], j["quality"])] = {
+                "size": made.get("size"), "samples": made.get("samples"), "device": made.get("device"), "seconds": made.get("seconds"),
+                "blender": made.get("blender") or str(b.get("version", "")), "warnings": made.get("warnings") or [], "at": int(time.time() * 1000)}
+            rec["blender"] = made.get("blender") or str(b.get("version", ""))
+            _opes_write_903(wdir / "record.json", rec)
+        say(state="done", line="Done", n=j["N"] or 1, N=j["N"] or 1, ended=int(time.time() * 1000), proc=None)
+        _tools_log_847("Made %s (%s, %s)" % (j["title"], "by Night" if j["look"] == "night" else "by Day",
+                                              "the full picture" if j["quality"] == "final" else "a quick look"),
+                       "Blender %s drew it in %s seconds; it is in Made in Opes." % (rec.get("blender", ""), made.get("seconds", "?")))
+    else:
+        why = next((x for x in reversed(tail) if "rror" in x or x.startswith("OPES:")), "") or ("Blender stopped (%s)" % rc)
+        say(state="failed", why=why[:300], line="Not drawn", ended=int(time.time() * 1000), proc=None)
+        _tools_log_847("%s was not drawn" % j["title"], why[:300])
+
+
+def _opes_record_903(wid):
+    try:
+        with open(str(_opes_dir_903("works", wid) / "record.json"), encoding="utf-8") as fh:
+            r = json.load(fh)
+        return r if isinstance(r, dict) else {}
+    except Exception:
+        return {}
+
+
+def _opes_scene_903(recipe, opts=None):
+    try:
+        o = opts if isinstance(opts, dict) else {}
+        r, why = _opes_recipe_903(recipe)
+        if r is None:
+            return {"ok": False, "why": why}
+        want = o.get("tool") if o.get("tool") in ("blender", "blender45") else None
+        use, b = _opes_which_903(want)
+        if not b:
+            return {"ok": False, "why": "Blender is not kept on this computer yet: get it on Opes first", "need": "blender"}
+        st = _opes_settings_903()
+        looks = {"day": ["day"], "night": ["night"]}.get(str(o.get("look") or r.get("look") or "both"), ["day", "night"])
+        quality = "final" if o.get("quality") == "final" else "look"
+        when = o.get("when") if o.get("when") in ("now", "night", "plugged") else st["when"]
+        title = "".join(ch for ch in str(o.get("title") or r.get("title") or "A scene") if ch.isprintable())[:80] or "A scene"
+        src = "".join(ch for ch in str(o.get("src") or "opes") if ch.isprintable())[:40]
+        wid = "w%d" % int(time.time() * 1000)
+        wdir = _opes_dir_903("works", wid)
+        _opes_write_903(wdir / "recipe.json", r)
+        rec = {"id": wid, "title": title, "at": int(time.time() * 1000), "src": src, "looks": looks, "tool": use,
+               "made_with": [{"what": "Blender", "version": str(b.get("version", "")), "lic": "GPL",
+                              "note": "Blender is free software; what you make with it is yours."},
+                             {"what": "Opes's scene script", "note": "built the scene from its recipe; no code of the model ran"}],
+               "parts": [], "credits": [], "free": True, "pictures": {}}
+        _opes_write_903(wdir / "record.json", rec)
+        jobs = [_opes_add_job_903(wid, title, lk, quality, use, when, src)["id"] for lk in looks]
+        _opes_kick_903()
+        return {"ok": True, "work": wid, "jobs": jobs}
+    except Exception as e:
+        log_problem("tools_scene", sys.exc_info())
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_find_903(jid):
+    with _OPES_LOCK_903:
+        for j in _OPES_Q_903:
+            if j["id"] == str(jid or ""):
+                return j
+    return None
+
+
+def _opes_signal_903(p, hold):
+    if sys.platform.startswith("win"):
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x0800, False, p.pid)   # PROCESS_SUSPEND_RESUME
+        if not h:
+            raise OSError("the render could not be reached")
+        try:
+            fn = ctypes.windll.ntdll.NtSuspendProcess if hold else ctypes.windll.ntdll.NtResumeProcess
+            if fn(h) != 0:
+                raise OSError("Windows refused")
+        finally:
+            ctypes.windll.kernel32.CloseHandle(h)
+    else:
+        import signal
+        os.kill(p.pid, signal.SIGSTOP if hold else signal.SIGCONT)
+
+
+def _opes_queue_hold_903(jid, hold):
+    j = _opes_find_903(jid)
+    if not j:
+        return {"ok": False, "why": "no such render"}
+    with _OPES_LOCK_903:
+        state, p = j["state"], j.get("proc")
+    if hold and state == "waiting":
+        with _OPES_LOCK_903:
+            j["state"], j["line"] = "held", "Held: it waits until you carry it on"
+        return {"ok": True}
+    if not hold and state == "held":
+        with _OPES_LOCK_903:
+            j["state"], j["line"] = "waiting", "Waiting its turn"
+        _opes_kick_903()
+        return {"ok": True}
+    if p is None or state not in ("working", "paused"):
+        return {"ok": False, "why": "it is not at work"}
+    try:
+        _opes_signal_903(p, hold)
+    except Exception as e:
+        return {"ok": False, "why": str(e)[:200]}
+    with _OPES_LOCK_903:
+        j["state"] = "paused" if hold else "working"
+        if hold:
+            j["line"] = "Paused: the computer is resting from it"
+    return {"ok": True}
+
+
+def _opes_queue_stop_903(jid):
+    j = _opes_find_903(jid)
+    if not j:
+        return {"ok": False, "why": "no such render"}
+    with _OPES_LOCK_903:
+        state, p = j["state"], j.get("proc")
+        if state in ("waiting", "held"):
+            j["state"], j["line"], j["ended"] = "stopped", "Stopped before it began", int(time.time() * 1000)
+            return {"ok": True}
+        if state not in ("working", "paused") or p is None:
+            return {"ok": False, "why": "it is not at work"}
+        j["state"] = "stopped"
+    try:
+        if state == "paused":
+            try:
+                _opes_signal_903(p, False)
+            except Exception:
+                pass
+        p.terminate()
+    except Exception:
+        pass
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- Made in Opes
+def _opes_data_url_903(path, limit=6 << 20):
+    import base64
+    try:
+        if not os.path.isfile(str(path)) or os.path.getsize(str(path)) > limit:
+            return ""
+        with open(str(path), "rb") as fh:
+            return "data:image/jpeg;base64," + base64.b64encode(fh.read()).decode("ascii")
+    except Exception:
+        return ""
+
+
+def _opes_work_ids_903():
+    root = _opes_dir_903("works")
+    ids = [x for x in os.listdir(str(root)) if re.match(r"^w\d{10,16}$", x) and (root / x / "record.json").is_file()]
+    return sorted(ids, reverse=True)
+
+
+def _opes_busy_work_903(wid):
+    with _OPES_LOCK_903:
+        return any(j["work"] == wid and j["state"] in ("waiting", "working", "paused", "held") for j in _OPES_Q_903)
+
+
+def _opes_works_903():
+    try:
+        out = []
+        for wid in _opes_work_ids_903()[:120]:
+            rec = _opes_record_903(wid)
+            wdir = _opes_dir_903("works", wid)
+            pics = {}
+            for lk in ("day", "night"):
+                for q in ("final", "look"):
+                    if (wdir / ("%s_%s.png" % (lk, q))).is_file():
+                        pics[lk] = q
+                        break
+            first = "day" if "day" in pics else "night" if "night" in pics else ""
+            out.append({"id": wid, "title": rec.get("title", ""), "at": rec.get("at", 0), "src": rec.get("src", ""), "looks": rec.get("looks", []),
+                        "pics": pics, "busy": _opes_busy_work_903(wid), "free": rec.get("free", True),
+                        "thumbs": {lk: _opes_data_url_903(wdir / ("%s_%s_thumb.jpg" % (lk, q)), 600000) for lk, q in pics.items()},
+                        "first": first})
+        return {"ok": True, "works": out}
+    except Exception:
+        log_problem("tools_works", sys.exc_info())
+        return {"ok": False, "why": "Made in Opes could not be read"}
+
+
+def _opes_work_903(wid):
+    wid = str(wid or "")
+    if not re.match(r"^w\d{10,16}$", wid) or not (_opes_dir_903("works") / wid / "record.json").is_file():
+        return {"ok": False, "why": "that work is not here"}
+    rec = _opes_record_903(wid)
+    wdir = _opes_dir_903("works", wid)
+    views = {}
+    for lk in ("day", "night"):
+        for q in ("final", "look"):
+            v = wdir / ("%s_%s_view.jpg" % (lk, q))
+            if v.is_file():
+                views[lk] = {"q": q, "src": _opes_data_url_903(v)}
+                break
+    try:
+        with open(str(wdir / "recipe.json"), encoding="utf-8") as fh:
+            recipe = json.load(fh)
+    except Exception:
+        recipe = {}
+    return {"ok": True, "work": rec, "views": views, "recipe": recipe, "where": _tools_where_847(str(wdir)), "busy": _opes_busy_work_903(wid)}
+
+
+def _opes_work_larger_903(wid):
+    wid = str(wid or "")
+    rec = _opes_record_903(wid)
+    if not rec:
+        return {"ok": False, "why": "that work is not here"}
+    use, b = _tools_rec_866(rec.get("tool", "blender"))
+    if not b:
+        return {"ok": False, "why": "the Blender that made it is not kept here now"}
+    st = _opes_settings_903()
+    jobs = [_opes_add_job_903(wid, rec.get("title", "A scene"), lk, "final", use, st["when"], rec.get("src", "opes"))["id"]
+            for lk in (rec.get("looks") or ["day"])]
+    _opes_kick_903()
+    return {"ok": True, "jobs": jobs}
+
+
+def _opes_work_open_903(wid, look=None):
+    wid = str(wid or "")
+    rec = _opes_record_903(wid)
+    if not rec:
+        return {"ok": False, "why": "that work is not here"}
+    wdir = _opes_dir_903("works", wid)
+    lk = look if look in ("day", "night") else ("day" if (wdir / "scene_day.blend").is_file() else "night")
+    blend = wdir / ("scene_%s.blend" % lk)
+    if not blend.is_file():
+        return {"ok": False, "why": "its scene is kept once its first picture is drawn"}
+    use, b = _tools_rec_866(rec.get("tool", "blender"))
+    if not b:
+        return {"ok": False, "why": "the Blender that made it is not kept here now"}
+    try:
+        exe = b["exe"]
+        if sys.platform.startswith("win"):
+            launcher = os.path.join(os.path.dirname(exe), "blender-launcher.exe")
+            subprocess.Popen([launcher if os.path.isfile(launcher) else exe, str(blend)], env=_tools_blender_env_847(use), close_fds=True,
+                             creationflags=0x00000008 | 0x00000200)
+        else:
+            subprocess.Popen([exe, str(blend)], env=_tools_blender_env_847(use), close_fds=True, start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True}
+    except Exception as e:
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_work_show_903(wid):
+    wid = str(wid or "")
+    if not re.match(r"^w\d{10,16}$", wid) or not (_opes_dir_903("works") / wid).is_dir():
+        return {"ok": False, "why": "that work is not here"}
+    wdir = _opes_dir_903("works", wid)
+    first = next((wdir / n for n in ("day_final.png", "day_look.png", "night_final.png", "night_look.png") if (wdir / n).is_file()), wdir)
+    try:
+        if sys.platform == "darwin":
+            subprocess.Popen(["/usr/bin/open", "-R", str(first)])
+        elif sys.platform.startswith("win"):
+            subprocess.Popen(["explorer", "/select,", os.path.normpath(str(first))])
+        else:
+            subprocess.Popen(["xdg-open", str(wdir)])
+        return {"ok": True}
+    except Exception as e:
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_work_save_903(win, wid, pic=None):
+    wid = str(wid or "")
+    rec = _opes_record_903(wid)
+    if not rec:
+        return {"ok": False, "why": "that work is not here"}
+    wdir = _opes_dir_903("works", wid)
+    names = [pic] if pic in ("day_final", "day_look", "night_final", "night_look") else ["day_final", "night_final", "day_look", "night_look"]
+    src = next((wdir / (n + ".png") for n in names if (wdir / (n + ".png")).is_file()), None)
+    if src is None:
+        return {"ok": False, "why": "it has no picture yet"}
+    try:
+        import webview
+        if win is None and getattr(webview, "windows", None):
+            win = webview.windows[0]
+        kinds = getattr(webview, "FileDialog", None)
+        dialog = kinds.SAVE if kinds is not None else webview.SAVE_DIALOG
+        stem = re.sub(r"[^\w\- ]+", "", rec.get("title", "Opes"))[:60].strip() or "Opes"
+        got = win.create_file_dialog(dialog, save_filename="%s (%s).png" % (stem, src.stem.split("_")[0]))
+        if isinstance(got, (list, tuple)):
+            got = got[0] if got else None
+        if not got:
+            return {"ok": False, "why": "cancelled"}
+        dest = str(got)
+        if not dest.lower().endswith(".png"):
+            dest += ".png"
+        shutil.copyfile(str(src), dest)
+        return {"ok": True, "where": _tools_where_847(dest)}
+    except Exception as e:
+        log_problem("tools_work_save", sys.exc_info())
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_work_remove_903(wid):
+    wid = str(wid or "")
+    if not re.match(r"^w\d{10,16}$", wid) or not (_opes_dir_903("works") / wid).is_dir():
+        return {"ok": False, "why": "that work is not here"}
+    if _opes_busy_work_903(wid):
+        return {"ok": False, "why": "it is still being drawn: stop its renders first"}
+    try:
+        shutil.rmtree(str(_opes_dir_903("works") / wid))
+    except Exception:
+        return {"ok": False, "why": "some of its files are in use: close Blender, then remove it again"}
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- room, and newer versions
+def _opes_size_903(path):
+    total = 0
+    for root, dirs, files in os.walk(str(path)):
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(root, f)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def _opes_disk_903():
+    try:
+        root = _tools_dir_847()
+        kept = _tools_kept_847()
+        parts = []
+        for tid, name in (("blender", "Blender"), ("blender45", "Blender 4.5 LTS")) + tuple((k, v["name"]) for k, v in _OPES_PROGS_904.items()):
+            d = root / tid
+            if not d.is_dir():
+                continue
+            for x in sorted(os.listdir(str(d))):
+                if x == "user":
+                    parts.append({"what": "%s's settings and add-ons" % name, "bytes": _opes_size_903(d / x), "kind": "user"})
+                elif (d / x).is_dir():
+                    now = kept.get(tid) and str(kept[tid].get("version", "")) == x
+                    parts.append({"what": "%s %s" % (name, x), "bytes": _opes_size_903(d / x), "kind": "tool" if now else "old"})
+        dl = root / "downloads"
+        if dl.is_dir():
+            parts.append({"what": "Downloads stopped part way", "bytes": _opes_size_903(dl), "kind": "old"})
+        w = root / "opes" / "works"
+        if w.is_dir():
+            parts.append({"what": "Made in Opes", "bytes": _opes_size_903(w), "kind": "works"})
+        total = sum(x["bytes"] for x in parts)
+        free = shutil.disk_usage(str(root)).free
+        return {"ok": True, "parts": parts, "total": total, "free": free, "clearable": sum(x["bytes"] for x in parts if x["kind"] == "old")}
+    except Exception:
+        log_problem("tools_disk", sys.exc_info())
+        return {"ok": False, "why": "the folder could not be measured"}
+
+
+def _opes_clear_903():
+    root = _tools_dir_847()
+    freed = 0
+    with _TOOLS_LOCK_847:
+        getting = any(not g["done"] for g in _TOOLS_GETS_847.values())
+    if getting:
+        return {"ok": False, "why": "something is being got: let it finish first"}
+    kept = _tools_kept_847()
+    try:
+        dl = root / "downloads"
+        if dl.is_dir():
+            freed += _opes_size_903(dl)
+            shutil.rmtree(str(dl), ignore_errors=True)
+        for tid in ("blender", "blender45") + tuple(_OPES_PROGS_904):
+            d = root / tid
+            if not d.is_dir():
+                continue
+            for x in os.listdir(str(d)):
+                if x == "user" or not (d / x).is_dir():
+                    continue
+                if kept.get(tid) and str(kept[tid].get("version", "")) == x:
+                    continue
+                freed += _opes_size_903(d / x)
+                shutil.rmtree(str(d / x), ignore_errors=True)
+    except Exception:
+        log_problem("tools_clear", sys.exc_info())
+    _tools_log_847("Cleared what can be made again", "%s freed: downloads stopped part way, and Blenders no longer kept." % _tools_mb_847(freed))
+    return {"ok": True, "freed": freed}
+
+
+def _opes_newer_903():
+    """Only on her press: the makers' own lists, read now. Nothing is got."""
+    found, why = [], []
+    kept = _tools_kept_847()
+    plat = _tools_plat_847()
+    for tid in ("blender", "blender45"):
+        r = kept.get(tid)
+        if not r:
+            continue
+        have = str(r.get("version", ""))
+        try:
+            major = ".".join(have.split(".")[:2])
+            idx = _tools_small_get_847("https://download.blender.org/release/", 4 << 20).decode("utf-8", "replace")
+            lines = sorted(set(re.findall(r'href="Blender(\d+\.\d+)/"', idx)), key=_opes_vers_903)
+            if tid == "blender45" or plat == "mac-x64":
+                lines = [x for x in lines if x == major]   # 4.5 LTS keeps to 4.5 (an Intel Mac has nothing newer)
+            best = have
+            for ln in [x for x in lines if _opes_vers_903(x) >= _opes_vers_903(major)][-2:]:
+                lst = _tools_small_get_847("https://download.blender.org/release/Blender%s/" % ln, 4 << 20).decode("utf-8", "replace")
+                for v in re.findall(r'blender-(\d+\.\d+\.\d+)-', lst):
+                    if _opes_vers_903(v) > _opes_vers_903(best):
+                        best = v
+            if best != have:
+                found.append({"id": tid, "name": "Blender 4.5 LTS" if tid == "blender45" else "Blender", "have": have, "newer": best,
+                              "how": "Its makers list it; Opes gets a newer Blender in a coming build of the app, checked as this one was."})
+        except Exception:
+            why.append("download.blender.org could not be read now")
+    try:
+        j = json.loads(_tools_small_get_847("https://extensions.blender.org/api/v1/extensions/", 32 << 20).decode("utf-8"))
+        listed = {e.get("id"): e for e in (j.get("data") or []) if isinstance(e, dict)}
+        for use in ("blender", "blender45"):
+            ext = _opes_ext_dir_903(use)
+            for aid in list(_OPES_ADDONS_903) + ["mpfb"]:
+                if not (ext / aid).is_dir() or aid not in listed:
+                    continue
+                try:
+                    m = re.search(r'^\s*version\s*=\s*"([^"]+)"', open(str(ext / aid / "blender_manifest.toml"), encoding="utf-8").read(), re.M)
+                    have = m.group(1) if m else ""
+                except Exception:
+                    have = ""
+                nv = str(listed[aid].get("version", ""))
+                if have and _opes_vers_903(nv) > _opes_vers_903(have):
+                    found.append({"id": aid, "name": _OPES_ADDONS_903.get(aid, {}).get("name", "MPFB"), "have": have, "newer": nv, "addon": True,
+                                  "tid": use, "how": "Press Get the newer one: it comes from its makers' list, checked against the fingerprint that list gives."})
+    except Exception:
+        why.append("extensions.blender.org could not be read now")
+    _tools_log_847("Looked for newer versions", ("%d newer: " % len(found) + ", ".join("%s %s" % (f["name"], f["newer"]) for f in found))
+                   if found else "Everything kept is the newest its makers list.")
+    return {"ok": True, "found": found, "why": why}
+
+
+# ---------------- 9.04: Opes, the programs beside Blender (Krita, Inkscape, FFmpeg, glTF Transform) ----------------
+def _opes_listed_904(tid, b):
+    """Its makers' list (or its builder's), read again now: another fingerprint for this file stops everything; a list that cannot be
+    read leaves the fingerprint written here to decide alone."""
+    version, url, size, sha = b
+    name = url.rsplit("/", 1)[1]
+    lst = _OPES_PROGS_904[tid]["list"].format(url=url, name=name)
+    text = _tools_small_get_847(lst, 1 << 20).decode("utf-8", "replace")
+    found = None
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts or not re.match(r"^[0-9a-fA-F]{64}$", parts[0]):
+            continue
+        if len(parts) == 1 or parts[-1].lstrip("*").rsplit("/", 1)[-1] == name:
+            found = parts[0].lower()
+            if len(parts) > 1:
+                break
+    if found is None:
+        return "written"
+    if found != sha:
+        raise ValueError("the list its makers publish gives another fingerprint for this file: nothing was got")
+    return "list"
+
+
+def _opes_find_904(root, name):
+    """The file of that name nearest the top of a folder (an archive may hold one folder of its own, or none)."""
+    best = None
+    for d, dirs, files in os.walk(str(root)):
+        dirs.sort()
+        if name in files:
+            depth = os.path.relpath(d, str(root)).count(os.sep)
+            if best is None or depth < best[0]:
+                best = (depth, os.path.join(d, name))
+    if not best:
+        raise RuntimeError("the archive holds no %s" % name)
+    return best[1]
+
+
+def _opes_unzip_904(zpath, dest, say):
+    """Every name kept inside its folder; on a Mac and Linux, a file the archive marks as a program can be run."""
+    import zipfile
+    root = os.path.realpath(str(dest))
+    with zipfile.ZipFile(str(zpath)) as z:
+        items = z.infolist()
+        total = float(sum(i.file_size for i in items) or 1)
+        done, last = 0, 0.0
+        for i in items:
+            _tools_inside_847(root, i.filename)
+            out = z.extract(i, root)
+            mode = (i.external_attr >> 16) & 0o777
+            if mode and not sys.platform.startswith("win"):
+                os.chmod(out, mode)
+            done += i.file_size
+            if time.time() - last > 0.3:
+                last = time.time()
+                say(stage="Unpacking", pct=83 + int(13 * done / total))
+
+
+def _opes_untgz_904(tpath, dest, say):
+    """A Mac: Node's .tar.gz unpacked as it is read, every name and link kept inside its folder."""
+    import tarfile
+    root = os.path.realpath(str(dest))
+    with open(str(tpath), "rb") as raw, tarfile.open(fileobj=raw, mode="r|gz") as t:
+        for m in t:
+            _tools_inside_847(root, m.name)
+            if m.issym() or m.islnk():
+                _tools_inside_847(root, os.path.join(os.path.dirname(m.name), m.linkname) if m.issym() else m.linkname)
+            if m.isdev():
+                continue
+            t.extract(m, root, set_attrs=True) if sys.version_info < (3, 12) else t.extract(m, root, filter="tar")
+    say(stage="Unpacked", pct=94)
+
+
+def _opes_dmg_904(dmg, dest, app_name, say):
+    """A Mac: the disk image opened read-only where nobody sees it (its licence, if it shows one, agreed for the copy kept here), the
+    program copied out with ditto, the image closed, and its makers' signature checked on the copy."""
+    import tempfile
+    say(stage="Opening the disk image", pct=83)
+    mnt = tempfile.mkdtemp(prefix="opes-")
+    r = subprocess.run(["/usr/bin/hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-noverify", "-mountpoint", mnt, str(dmg)],
+                       input="Y\n", capture_output=True, text=True, timeout=900)
+    if r.returncode != 0:
+        raise RuntimeError("the disk image could not be opened (%s)" % (r.stderr or r.stdout or "").strip()[-200:])
+    app = os.path.join(str(dest), app_name)
+    try:
+        src = os.path.join(mnt, app_name)
+        if not os.path.isdir(src):
+            hits = [x for x in os.listdir(mnt) if x.lower() == app_name.lower()]
+            if not hits:
+                raise RuntimeError("the disk image holds no %s" % app_name)
+            src = os.path.join(mnt, hits[0])
+        say(stage="Copying it", pct=86)
+        r = subprocess.run(["/usr/bin/ditto", src, app], capture_output=True, text=True, timeout=3600)
+        if r.returncode != 0:
+            raise RuntimeError("it could not be copied (%s)" % (r.stderr or "").strip()[-200:])
+    finally:
+        subprocess.run(["/usr/bin/hdiutil", "detach", mnt, "-force"], capture_output=True, text=True, timeout=300)
+        try:
+            os.rmdir(mnt)
+        except OSError:
+            pass
+    say(stage="Checking its makers' signature", pct=92)
+    r = subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", app], capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0:
+        raise RuntimeError("its makers' signature did not check (%s)" % (r.stderr or "").strip()[-200:])
+    return app
+
+
+def _opes_msi_904(msi, dest, say):
+    """Windows: the signed MSI unpacked by Windows's own msiexec (an administrative image: files only, nothing installed, no change to
+    the computer's settings), into the program's own folder."""
+    say(stage="Unpacking it with Windows's own installer", pct=84)
+    r = subprocess.run(["msiexec", "/a", str(msi), "/qn", "TARGETDIR=" + str(dest)], capture_output=True, text=True, timeout=1800,
+                       **_tools_quiet_847())
+    if r.returncode not in (0, 3010):
+        raise RuntimeError("Windows could not unpack it (msiexec answered %d%s)" % (
+            r.returncode, ": it asked for an administrator's permission" if r.returncode in (1603, 1925, 1730) else ""))
+
+
+def _opes_env_904(extra_path=None):
+    env = dict(os.environ)
+    for k in ("PYTHONPATH", "PYTHONHOME", "NODE_OPTIONS", "NODE_PATH"):
+        env.pop(k, None)
+    if extra_path:
+        env["PATH"] = str(extra_path) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def _opes_unpack_904(tid, version, plat, part, root, say):
+    pr = _OPES_PROGS_904[tid]
+    dest = root / tid / version
+    if dest.exists():
+        shutil.rmtree(str(dest))
+    dest.mkdir(parents=True)
+    rec = {"path": str(dest)}
+    try:
+        name = pr["builds"][plat][1].rsplit("/", 1)[1].lower()
+        if name.endswith(".dmg"):
+            app = _opes_dmg_904(part, dest, pr["mac"][0], say)
+            rec["app"] = app
+            exe = os.path.join(app, "Contents", "MacOS", pr["mac"][1])
+            cli = os.path.join(app, "Contents", "MacOS", pr["cli"]["mac"]) if pr.get("cli") else None
+        elif name.endswith(".msi"):
+            _opes_msi_904(part, dest, say)
+            exe = _opes_find_904(dest, pr["win"])
+            cli = _opes_find_904(dest, pr["cli"]["win"]) if pr.get("cli") else None
+        elif name.endswith((".tar.gz", ".tgz")):
+            _opes_untgz_904(part, dest / "node", say)
+            exe = cli = None
+        else:
+            _opes_unzip_904(part, dest / ("node" if tid == "gltf" else ""), say)
+            exe = cli = None
+            if tid == "ffmpeg":
+                exe = cli = _opes_find_904(dest, pr["cli"]["win" if plat.startswith("win") else "mac"])
+                if plat.startswith("mac"):
+                    os.chmod(exe, 0o755)
+                    say(stage="Checking its builder's signature", pct=92)
+                    r = subprocess.run(["/usr/bin/codesign", "--verify", "--strict", exe], capture_output=True, text=True, timeout=600)
+                    if r.returncode != 0:
+                        raise RuntimeError("its builder's signature did not check (%s)" % (r.stderr or "").strip()[-200:])
+            elif tid != "gltf":
+                exe = _opes_find_904(dest, pr["win"])
+        if tid == "gltf":
+            exe, cli = _opes_gltf_904(dest, plat, say)
+            rec["node"] = exe
+        rec.update({"exe": exe, "check": cli or exe, "cli": cli})
+        if pr.get("try") and cli:
+            say(stage="Trying it", pct=97)
+            args, word = pr["try"]
+            r = subprocess.run([cli] + args, capture_output=True, text=True, timeout=300, env=_opes_env_904(), **_tools_quiet_847())
+            out = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+            first = out[0].strip() if out else ""
+            if r.returncode != 0 or word not in first:
+                raise RuntimeError("it did not start on this computer (%s)" % ((first or (r.stderr or "").strip())[-200:] or r.returncode))
+            rec["says"] = first
+        elif not os.path.exists(str(exe)):
+            raise RuntimeError("it was not where its archive should have put it")
+    except Exception:
+        shutil.rmtree(str(dest), ignore_errors=True)
+        raise
+    return rec
+
+
+def _opes_gltf_904(dest, plat, say):
+    """glTF Transform: Node.js (unpacked just before, kept for it alone) installs it from npm's own registry into the same folder; npm
+    checks each package against the fingerprint the registry gives. Nothing goes outside the folder (npm's cache is kept in it, then
+    cleared)."""
+    win = plat.startswith("win")
+    node = _opes_find_904(dest / "node", "node.exe" if win else "node")
+    if not win:
+        os.chmod(node, 0o755)
+    r = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=120, env=_opes_env_904(), **_tools_quiet_847())
+    if r.returncode != 0 or not (r.stdout or "").strip().startswith(_OPES_PROGS_904["gltf"]["node"]):
+        raise RuntimeError("Node.js did not start on this computer (%s)" % ((r.stderr or r.stdout or "").strip()[-200:] or r.returncode))
+    npm = _opes_find_904(dest / "node", "npm-cli.js")
+    say(stage="Getting glTF Transform from npm", pct=95)
+    cache = dest / "npm-cache"
+    env = _opes_env_904(os.path.dirname(node))
+    env.update({"npm_config_cache": str(cache), "npm_config_update_notifier": "false", "npm_config_fund": "false",
+                "npm_config_audit": "false", "npm_config_userconfig": str(dest / "npmrc")})
+    r = subprocess.run([node, npm, "install", "--prefix", str(dest / "pkg"), _OPES_PROGS_904["gltf"]["package"], "--omit=dev",
+                        "--no-audit", "--no-fund", "--loglevel=error"], capture_output=True, text=True, timeout=1800, env=env,
+                       **_tools_quiet_847())
+    shutil.rmtree(str(cache), ignore_errors=True)
+    if r.returncode != 0:
+        raise RuntimeError("npm could not get glTF Transform (%s)" % (r.stderr or r.stdout or "").strip()[-240:])
+    cli = os.path.join(str(dest / "pkg"), "node_modules", "@gltf-transform", "cli", "bin", "cli.js")
+    if not os.path.isfile(cli):
+        raise RuntimeError("glTF Transform was not where npm should have put it")
+    say(stage="Trying it", pct=98)
+    r = subprocess.run([node, cli, "--version"], capture_output=True, text=True, timeout=300, env=_opes_env_904(), **_tools_quiet_847())
+    if r.returncode != 0:
+        raise RuntimeError("glTF Transform did not start (%s)" % ((r.stderr or r.stdout or "").strip()[-200:] or r.returncode))
+    return node, cli
+
+
+def _opes_prog_904(tid):
+    r = _tools_kept_847().get(tid)
+    if not r:
+        raise RuntimeError("%s is not kept on this computer yet: get it in Opes first" % _OPES_PROGS_904[tid]["name"])
+    return r
+
+
+def _opes_need_904(tid):
+    """None when the program is kept here, or the plain answer that it is not (no problem to log: she has not got it yet)."""
+    if _tools_kept_847().get(tid):
+        return None
+    return {"ok": False, "need": tid, "why": "%s is not kept on this computer yet: get it in Opes first" % _OPES_PROGS_904[tid]["name"]}
+
+
+def _opes_open_904(tid, path=None):
+    """Krita or Inkscape opened (with a file, when one is given); FFmpeg and glTF Transform have no window: they work from Opes's keys."""
+    tid = str(tid or "")
+    if tid not in _OPES_PROGS_904:
+        return {"ok": False, "why": "Opes does not know that program"}
+    if tid in ("ffmpeg", "gltf"):
+        return {"ok": False, "why": "%s has no window of its own: it works from Opes's keys" % _OPES_PROGS_904[tid]["name"]}
+    if _opes_need_904(tid):
+        return _opes_need_904(tid)
+    try:
+        r = _opes_prog_904(tid)
+        args = [str(path)] if path and os.path.isfile(str(path)) else []
+        if sys.platform == "darwin" and r.get("app"):
+            subprocess.Popen(["/usr/bin/open", "-n", "-a", r["app"]] + args, close_fds=True, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        elif sys.platform.startswith("win"):
+            subprocess.Popen([r["exe"]] + args, close_fds=True, creationflags=0x00000008 | 0x00000200)
+        else:
+            subprocess.Popen([r["exe"]] + args, close_fds=True, start_new_session=True, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True}
+    except Exception as e:
+        log_problem("tools_prog_open(%s)" % tid, sys.exc_info())
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_open_with_904(tid, wid, look):
+    """A work's picture opened in a program (Krita): the picture itself, from its own folder."""
+    wdir = _opes_dir_903("works", str(wid or ""))
+    for q in ("final", "look"):
+        f = wdir / ("%s_%s.png" % (look, q))
+        if f.is_file():
+            return _opes_open_904(tid, str(f))
+    return {"ok": False, "why": "that picture is not here"}
+
+
+def _opes_film_904(wid, opts=None):
+    """A film from Day to Night of a work: its Day picture held, then dissolving into its Night picture, held again (H.264 in MP4, the
+    size of the pictures, 30 frames a second), kept in the work's folder as film_day_night.mp4, and named in its record."""
+    wid = str(wid or "")
+    if not re.match(r"^w\d{10,16}$", wid) or not (_opes_dir_903("works") / wid / "record.json").is_file():
+        return {"ok": False, "why": "that work is not here"}
+    if _opes_need_904("ffmpeg"):
+        return _opes_need_904("ffmpeg")
+    try:
+        ff = _opes_prog_904("ffmpeg")["cli"]
+        wdir = _opes_dir_903("works", wid)
+        pics = {}
+        for lk in ("day", "night"):
+            for q in ("final", "look"):
+                f = wdir / ("%s_%s.png" % (lk, q))
+                if f.is_file():
+                    pics[lk] = str(f)
+                    break
+        if len(pics) < 2:
+            return {"ok": False, "why": "a film needs both its pictures, by Day and by Night: make the other one first"}
+        o = opts if isinstance(opts, dict) else {}
+        hold = max(1.0, min(6.0, float(o.get("hold", 2.5))))
+        fade = max(1.0, min(8.0, float(o.get("fade", 3.0))))
+        out = wdir / "film_day_night.mp4"
+        tmp = wdir / "film_day_night.part.mp4"
+        cmd = [ff, "-y", "-hide_banner", "-loglevel", "error",
+               "-loop", "1", "-t", "%.2f" % (hold + fade), "-i", pics["day"],
+               "-loop", "1", "-t", "%.2f" % (hold + fade), "-i", pics["night"],
+               "-filter_complex", "[0:v][1:v]xfade=transition=fade:duration=%.2f:offset=%.2f,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" % (fade, hold),
+               "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-movflags", "+faststart", str(tmp)]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800, env=_opes_env_904(), **_tools_quiet_847(low=True))
+        if r.returncode != 0 or not tmp.is_file():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            return {"ok": False, "why": "FFmpeg could not make the film (%s)" % (r.stderr or "").strip()[-200:]}
+        os.replace(str(tmp), str(out))
+        rec = _opes_record_903(wid)
+        made = rec.get("made") if isinstance(rec.get("made"), list) else []
+        made.append({"what": "A film from Day to Night", "file": out.name, "by": "FFmpeg %s" % _opes_prog_904("ffmpeg").get("version", ""),
+                     "at": int(time.time() * 1000)})
+        rec["made"] = made[-12:]
+        rec["film"] = out.name
+        with open(str(wdir / "record.json"), "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, ensure_ascii=False, indent=1)
+        _tools_log_847("A film of %s" % (rec.get("title") or wid), "From Day to Night, %s, kept beside its pictures." % _tools_mb_847(out.stat().st_size))
+        return {"ok": True, "film": out.name, "bytes": out.stat().st_size}
+    except Exception as e:
+        log_problem("tools_film", sys.exc_info())
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_film_show_904(wid):
+    wid = str(wid or "")
+    f = _opes_dir_903("works", wid) / "film_day_night.mp4" if re.match(r"^w\d{10,16}$", wid) else None
+    if not f or not f.is_file():
+        return {"ok": False, "why": "that film is not here"}
+    return _tools_show_847(str(f))
+
+
+def _opes_beside_904(path, suffix, ext):
+    base, _ = os.path.splitext(str(path))
+    out = base + suffix + ext
+    n = 2
+    while os.path.exists(out):
+        out = "%s%s %d%s" % (base, suffix, n, ext)
+        n += 1
+    return out
+
+
+def _opes_svg_png_904(win, path=None):
+    """A drawing (SVG) made a picture (PNG, 2048 pixels wide) by Inkscape, beside the drawing."""
+    if _opes_need_904("inkscape"):
+        return _opes_need_904("inkscape")
+    try:
+        cli = _opes_prog_904("inkscape").get("cli")
+        if not path:
+            path = _tools_ask_blend_847(win)
+            if not path:
+                return {"ok": False, "cancelled": True}
+        if not str(path).lower().endswith(".svg") or not os.path.isfile(str(path)):
+            return {"ok": False, "why": "choose a drawing that ends in .svg"}
+        out = _opes_beside_904(path, " (picture)", ".png")
+        r = subprocess.run([cli, str(path), "--export-type=png", "--export-filename=" + out, "--export-width=2048"], capture_output=True,
+                           text=True, timeout=900, env=_opes_env_904(), **_tools_quiet_847(low=True))
+        if r.returncode != 0 or not os.path.isfile(out):
+            return {"ok": False, "why": "Inkscape could not make the picture (%s)" % ((r.stderr or "").strip()[-200:] or r.returncode)}
+        _tools_log_847("A drawing made a picture", "%s, beside the drawing." % os.path.basename(out))
+        return {"ok": True, "out": out, "name": os.path.basename(out), "bytes": os.path.getsize(out)}
+    except Exception as e:
+        log_problem("tools_svg_png", sys.exc_info())
+        return {"ok": False, "why": str(e)[:200]}
+
+
+def _opes_lighten_904(win, path=None):
+    """A model (glTF or GLB) made lighter by glTF Transform, beside it: its meshes packed (meshopt) and its textures made WebP, as the
+    apps' live pages carry their scenes. Both sizes are given."""
+    if _opes_need_904("gltf"):
+        return _opes_need_904("gltf")
+    try:
+        r = _opes_prog_904("gltf")
+        if not path:
+            path = _tools_ask_blend_847(win)
+            if not path:
+                return {"ok": False, "cancelled": True}
+        low = str(path).lower()
+        if not low.endswith((".glb", ".gltf")) or not os.path.isfile(str(path)):
+            return {"ok": False, "why": "choose a model that ends in .glb or .gltf"}
+        out = _opes_beside_904(path, " (lighter)", ".glb")
+        p = subprocess.run([r["node"], r["cli"], "optimize", str(path), out, "--compress", "meshopt", "--texture-compress", "webp"],
+                           capture_output=True, text=True, timeout=1800, env=_opes_env_904(), **_tools_quiet_847(low=True))
+        if p.returncode != 0 or not os.path.isfile(out):
+            return {"ok": False, "why": "glTF Transform could not lighten it (%s)" % ((p.stderr or p.stdout or "").strip()[-200:] or p.returncode)}
+        a, b = os.path.getsize(str(path)), os.path.getsize(out)
+        _tools_log_847("A model made lighter", "%s: %s, from %s." % (os.path.basename(out), _tools_mb_847(b), _tools_mb_847(a)))
+        return {"ok": True, "out": out, "name": os.path.basename(out), "before": a, "after": b}
+    except Exception as e:
+        log_problem("tools_lighten", sys.exc_info())
         return {"ok": False, "why": str(e)[:200]}
 
 
@@ -17378,7 +18896,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "9.03"  # ING-SELF-RELEASE
+_SELF_RELEASE = "9.04"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
