@@ -81,17 +81,18 @@ done
 
 ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true; printf '%s' "$THIS_RUN") | sed '/^$/d' | sort -u)"
 # 29 December 2026: each Mac zip's size is read from the release itself (in GitHub's units, as its list of files shows them), with
-# the room a Mac needs to unpack it (the zip, plus the app it unpacks: about 1.25 times the zip, so 2.25 times the zip in all,
-# rounded up to the next half GB). The notes had said "about 30 MB" for the app alone when it was about 450 MB, and named no room
+# the room a Mac needs to unpack it: the zip, plus the app it unpacks, rounded up to the next half GB. Measured on 29 December
+# 2026 from the zips' own lists of files: an app-only zip unpacks to 1.6 to 1.8 times its size (2.6 to 2.8 times in all with
+# the zip) and a copy with models to about 1.23 times (2.23 in all), so the room is 2.9 or 2.4 times the zip. The notes had said "about 30 MB" for the app alone when it was about 450 MB, and named no room
 # at all. A Mac without room fails the download in every browser, and Archive Utility then says "Error 640", which is macOS's code
 # for "There isn't enough space" (NSFileWriteOutOfSpaceError); the owner met both on 29 December 2026.
 SIZES="$(gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)\t\(.size)"' 2>/dev/null || true)"
 size_note() {
   local b; b="$(printf '%s\n' "$SIZES" | awk -F '\t' -v n="$1" '$1 == n { print $2; exit }')"
   [ -n "$b" ] || return 0
-  awk -v b="$b" 'BEGIN {
+  awk -v b="$b" -v k="$1" 'BEGIN {
     if (b < 1000 * 1048576) d = sprintf("%d MB", int(b / 1048576 + 0.5)); else { d = sprintf("%.1f", b / 1073741824); sub(/\.0$/, "", d); d = d " GB" }
-    r = b * 2.25 / 500000000; n = int(r); if (n < r) n++; if (n < 2) n = 2
+    f = (k ~ /-with-models\.zip$/) ? 2.4 : 2.9; r = b * f / 500000000; n = int(r); if (n < r) n++; if (n < 2) n = 2
     g = sprintf("%.1f", n * 0.5); sub(/\.0$/, "", g)
     printf ": about %s to download; unpacking it needs about %s GB of free space", d, g }'
 }
