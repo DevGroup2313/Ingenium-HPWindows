@@ -11035,6 +11035,18 @@ _TOOLS_847 = {
                       "a714ee15dfb68b67a7bbec837229e00952a562a2e1446bfd153b09673db273d9"),
         "linux-x64": ("4.5.18", "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz", 377791068,
                       "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad")}},
+    # 9.08: Blender 5.0, 5.1 and 5.2, each its own copy, on a Mac with Apple silicon only (her answer, 29 December 2026: "I want all
+    # of them added"); the newest release of each line, read on 29 December 2026 from download.blender.org/release/Blender5.N/ and
+    # blender-<version>.sha256 beside it
+    "blender50": {"name": "Blender 5.0", "only": "mac-arm64", "hosts": ("download.blender.org",), "builds": {
+        "mac-arm64": ("5.0.1", "https://download.blender.org/release/Blender5.0/blender-5.0.1-macos-arm64.dmg", 318854192,
+                      "102a81ddee5346c96339c6a529069a2d52df05f330eb9bfd431c8dd79fb4afb6")}},
+    "blender51": {"name": "Blender 5.1", "only": "mac-arm64", "hosts": ("download.blender.org",), "builds": {
+        "mac-arm64": ("5.1.2", "https://download.blender.org/release/Blender5.1/blender-5.1.2-macos-arm64.dmg", 335350362,
+                      "f104ffee2ba6aee32328e5c203b7e4608d8a1745f7bbcf2766f3b9777e8fbe17")}},
+    "blender52": {"name": "Blender 5.2", "only": "mac-arm64", "hosts": ("download.blender.org",), "builds": {
+        "mac-arm64": ("5.2.6", "https://download.blender.org/release/Blender5.2/blender-5.2.6-macos-arm64.dmg", 346317787,
+                      "443a85db32d012141f7420a656f6eea6199a93e29fa32d306de087bb4b48abde")}},
     "mpfb": {"name": "MPFB", "needs": "blender", "hosts": ("extensions.blender.org",), "builds": {
         "any": ("2.0.18", "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"
                           "/add-on-mpfb-v2.0.18.zip", 45956992, "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad")}},
@@ -11218,6 +11230,19 @@ def _tools_quiet_847(low=False):
     return {}
 
 
+# 9.08: every Blender that keeps a copy of its own beside Blender (5.3): its folder is its key (tools/<key>/<version>, tools/<key>/user)
+_BL_OWN_908 = {"blender45": "Blender 4.5 LTS", "blender50": "Blender 5.0", "blender51": "Blender 5.1", "blender52": "Blender 5.2"}
+
+
+def _bl_dir_908(tid):
+    """9.08: the folder of the Blender a key means: a Blender with a copy of its own, its own folder; any other key, Blender's."""
+    return tid if tid in _BL_OWN_908 else "blender"
+
+
+def _bl_name_908(tid):
+    return _BL_OWN_908.get(tid, "Blender")
+
+
 def _tools_rec_866(tid):
     """8.66: the Blender a key means, as (the tool whose copy it is, its record). Blender 4.5 LTS is its own copy, except on an Intel
     Mac, where the Blender above is already 4.5 LTS (Blender makes no newer build for one): there both keys mean that one copy."""
@@ -11233,7 +11258,7 @@ def _tools_blender_env_847(tid="blender"):
     """Every Blender the app starts keeps its settings and add-ons in the app's own folder (never those of a Blender she installed);
     8.66: Blender 4.5 LTS in a folder of its own (blender45/user), so the two Blenders never read each other's settings."""
     env = dict(os.environ)
-    user = _tools_dir_847() / ("blender45" if tid == "blender45" else "blender") / "user"
+    user = _tools_dir_847() / _bl_dir_908(tid) / "user"   # 9.08: each Blender with a copy of its own, its own settings
     user.mkdir(parents=True, exist_ok=True)
     env["BLENDER_USER_RESOURCES"] = str(user)
     for k in ("PYTHONHOME", "PYTHONPATH"):
@@ -11265,6 +11290,8 @@ def _tools_state_847():
                     e["getting"] = {"stage": g["stage"], "pct": g["pct"]}
             if tid == "blender45" and plat == "mac-x64":
                 e["same"] = "blender"   # 8.66: Blender above is 4.5 LTS on an Intel Mac; one copy serves both
+            if t.get("only") and t["only"] != plat:
+                continue   # 9.08: Blender 5.0, 5.1 and 5.2 are kept on a Mac with Apple silicon only; elsewhere Opes does not list them
             tools[tid] = e
         return {"ok": True, "platform": plat, "computer": _tools_computer_847(), "tools": tools,
                 "jobs": _tools_read_847("opes_log.json", [])[:12]}
@@ -11280,6 +11307,8 @@ def _tools_get_847(tid):
         return {"ok": False, "why": "Opes does not know that tool"}
     plat = _tools_plat_847()
     b = t["builds"].get(plat) or t["builds"].get("any")
+    if t.get("only") and t["only"] != plat:
+        return {"ok": False, "why": "Opes keeps %s on a Mac with Apple silicon only" % t["name"]}
     if not b:
         return {"ok": False, "why": "its makers publish no copy for this computer"}
     if tid == "blender45" and plat == "mac-x64":
@@ -11372,7 +11401,7 @@ def _tools_listed_847(tid, b):
     version, url, size, sha = b
     name = url.rsplit("/", 1)[1]
     try:
-        if tid in ("blender", "blender45"):
+        if tid == "blender" or tid in _BL_OWN_908:
             text = _tools_small_get_847(url.rsplit("/", 1)[0] + "/blender-%s.sha256" % version).decode("utf-8", "replace")
             for line in text.splitlines():
                 parts = line.split()
@@ -11491,7 +11520,7 @@ def _tools_unpack_847(tid, version, plat, part, root, say):
         return _tools_mpfb_847(part, root, say)
     if tid in _OPES_PROGS_904:
         return _opes_unpack_904(tid, version, plat, part, root, say)
-    dest = root / ("blender45" if tid == "blender45" else "blender") / version
+    dest = root / _bl_dir_908(tid) / version
     if dest.exists():
         shutil.rmtree(str(dest))
     dest.mkdir(parents=True)
@@ -11632,9 +11661,9 @@ def _tools_open_847(tid):
         return {"ok": False, "why": "Opes does not know that tool"}
     if tid in _OPES_PROGS_904:
         return _opes_open_904(tid)
-    use, b = _tools_rec_866("blender45" if tid == "blender45" else "blender")
+    use, b = _tools_rec_866(tid if tid in _BL_OWN_908 else "blender")
     if not b:
-        return {"ok": False, "why": ("Blender 4.5 LTS" if tid == "blender45" else "Blender") + " is not kept on this computer yet"}
+        return {"ok": False, "why": _bl_name_908(tid) + " is not kept on this computer yet"}
     try:
         exe = b["exe"]
         if sys.platform.startswith("win"):
@@ -11659,7 +11688,7 @@ def _tools_remove_847(tid):
         return {"ok": False, "why": "Opes does not know that tool"}
     _tools_cancel_847(tid)
     root = _tools_dir_847()
-    folder = root / "blender45" if tid == "blender45" else root / "blender" if tid == "blender" else root / "blender" / "user" / "extensions" / "user_default" / "mpfb"
+    folder = root / tid if tid in _BL_OWN_908 else root / "blender" if tid == "blender" else root / "blender" / "user" / "extensions" / "user_default" / "mpfb"
     if tid in _OPES_PROGS_904:
         folder = root / tid   # 9.04: a program's own folder, every version in it
     try:
@@ -11694,10 +11723,10 @@ def _tools_ask_blend_847(win):
 
 def _tools_render_847(win, opts):
     try:
-        want = "blender45" if isinstance(opts, dict) and opts.get("tool") == "blender45" else "blender"
+        want = opts.get("tool") if isinstance(opts, dict) and opts.get("tool") in _BL_OWN_908 else "blender"
         use, b = _tools_rec_866(want)
         if not b:
-            return {"ok": False, "why": ("Blender 4.5 LTS" if want == "blender45" else "Blender") + " is not kept on this computer yet"}
+            return {"ok": False, "why": _bl_name_908(want) + " is not kept on this computer yet"}
         q = "look" if isinstance(opts, dict) and opts.get("quality") == "look" else "final"
         with _TOOLS_LOCK_847:
             if any(not j["done"] for j in _TOOLS_RUNS_847.values()):
@@ -11879,16 +11908,20 @@ def _opes_vers_903(v):
 
 def _opes_which_903(tid=None):
     """The Blender meant: the one asked for, else Blender (5.3, or 4.5 LTS on an Intel Mac), else Blender 4.5 LTS."""
-    if tid in ("blender", "blender45"):
+    if tid == "blender" or tid in _BL_OWN_908:
         return _tools_rec_866(tid)
     use, b = _tools_rec_866("blender")
     if b:
         return use, b
+    for own in ("blender52", "blender51", "blender50"):   # 9.08: else the newest of Blender 5.2, 5.1 and 5.0 kept here
+        use, b = _tools_rec_866(own)
+        if b:
+            return use, b
     return _tools_rec_866("blender45")
 
 
 def _opes_ext_dir_903(use):
-    return _tools_dir_847() / ("blender45" if use == "blender45" else "blender") / "user" / "extensions" / "user_default"
+    return _tools_dir_847() / _bl_dir_908(use) / "user" / "extensions" / "user_default"
 
 
 def _opes_addons_903(tid=None):
@@ -12311,7 +12344,7 @@ def _opes_scene_903(recipe, opts=None):
         r, why = _opes_recipe_903(recipe)
         if r is None:
             return {"ok": False, "why": why}
-        want = o.get("tool") if o.get("tool") in ("blender", "blender45") else None
+        want = o.get("tool") if (o.get("tool") == "blender" or o.get("tool") in _BL_OWN_908) else None
         use, b = _opes_which_903(want)
         if not b:
             return {"ok": False, "why": "Blender is not kept on this computer yet: get it on Opes first", "need": "blender"}
@@ -12604,7 +12637,7 @@ def _opes_disk_903():
         root = _tools_dir_847()
         kept = _tools_kept_847()
         parts = []
-        for tid, name in (("blender", "Blender"), ("blender45", "Blender 4.5 LTS")) + tuple((k, v["name"]) for k, v in _OPES_PROGS_904.items()):
+        for tid, name in (("blender", "Blender"),) + tuple(_BL_OWN_908.items()) + tuple((k, v["name"]) for k, v in _OPES_PROGS_904.items()):
             d = root / tid
             if not d.is_dir():
                 continue
@@ -12641,7 +12674,7 @@ def _opes_clear_903():
         if dl.is_dir():
             freed += _opes_size_903(dl)
             shutil.rmtree(str(dl), ignore_errors=True)
-        for tid in ("blender", "blender45") + tuple(_OPES_PROGS_904):
+        for tid in ("blender",) + tuple(_BL_OWN_908) + tuple(_OPES_PROGS_904):
             d = root / tid
             if not d.is_dir():
                 continue
@@ -12663,7 +12696,7 @@ def _opes_newer_903():
     found, why = [], []
     kept = _tools_kept_847()
     plat = _tools_plat_847()
-    for tid in ("blender", "blender45"):
+    for tid in ("blender",) + tuple(_BL_OWN_908):
         r = kept.get(tid)
         if not r:
             continue
@@ -12672,7 +12705,7 @@ def _opes_newer_903():
             major = ".".join(have.split(".")[:2])
             idx = _tools_small_get_847("https://download.blender.org/release/", 4 << 20).decode("utf-8", "replace")
             lines = sorted(set(re.findall(r'href="Blender(\d+\.\d+)/"', idx)), key=_opes_vers_903)
-            if tid == "blender45" or plat == "mac-x64":
+            if tid in _BL_OWN_908 or plat == "mac-x64":   # 9.08: 4.5 LTS keeps to 4.5, 5.0 to 5.0, 5.1 to 5.1, 5.2 to 5.2
                 lines = [x for x in lines if x == major]   # 4.5 LTS keeps to 4.5 (an Intel Mac has nothing newer)
             best = have
             for ln in [x for x in lines if _opes_vers_903(x) >= _opes_vers_903(major)][-2:]:
@@ -12681,14 +12714,14 @@ def _opes_newer_903():
                     if _opes_vers_903(v) > _opes_vers_903(best):
                         best = v
             if best != have:
-                found.append({"id": tid, "name": "Blender 4.5 LTS" if tid == "blender45" else "Blender", "have": have, "newer": best,
+                found.append({"id": tid, "name": _bl_name_908(tid), "have": have, "newer": best,
                               "how": "Its makers list it; Opes gets a newer Blender in a coming build of the app, checked as this one was."})
         except Exception:
             why.append("download.blender.org could not be read now")
     try:
         j = json.loads(_tools_small_get_847("https://extensions.blender.org/api/v1/extensions/", 32 << 20).decode("utf-8"))
         listed = {e.get("id"): e for e in (j.get("data") or []) if isinstance(e, dict)}
-        for use in ("blender", "blender45"):
+        for use in ("blender",) + tuple(_BL_OWN_908):
             ext = _opes_ext_dir_903(use)
             for aid in list(_OPES_ADDONS_903) + ["mpfb"]:
                 if not (ext / aid).is_dir() or aid not in listed:
@@ -18896,7 +18929,7 @@ def _disk_stash_apply(rid, n, payload, drop=False):
 _self_758 = True
 # what this computer app is: its release, and the owner's public keys (release.py writes both in at each release, from version.json and
 # security/owner_keys.json, the halves Settings saves; only public halves, never a private part)
-_SELF_RELEASE = "9.07"  # ING-SELF-RELEASE
+_SELF_RELEASE = "9.08"  # ING-SELF-RELEASE
 _SELF_KEYS = [{"kid": "iej1hHjzk8YQm5BBv-52cR", "x": "jLimQPq8WiSfRge_iu7Qe7-fE-lBn7z6kfyHF7ehzco", "y": "fwgCio0OxurUKmdZPXbMT9Hp8wXzcz4p3G5GlS7AUUA"}, {"kid": "CdbXeLQDHJ63NSC4cT0xnK", "x": "p5utS3RZvzR8S_P4kuweAB7GMgpgtBWnI-8Eeb4YQBk", "y": "83hP2W7P9SnUssIEnIyJdUipkr_DHS6SE-dnKoEgVgo"}]  # ING-SELF-KEYS
 _SELF = {"lock": threading.RLock(), "read": {}, "last": None, "told": set()}
 _SELF_KIND = "ingenium-release-signature"
