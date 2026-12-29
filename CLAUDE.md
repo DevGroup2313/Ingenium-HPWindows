@@ -42,3 +42,25 @@ other app is absent.
 The owner's words: "I want my apps to not have any dependencies on any other apps, not even the ones that I make. Everything
 should always be optional and the apps be self sustained." And: "I don't want a shared Author Studio. I want each app to have
 their own independant Author Studio that just works and behaves in the same manner as the one from the Author Studio."
+
+## Every app downloads the same way (a standing rule, 29 December 2026)
+
+Every app must be ready to download and install from GitHub in the same way as the owner's other apps, on every device it is built
+for, from its very first build. Getting one app must never be harder than getting any other.
+
+- Each build's page under Actions keeps the app itself under Artifacts, with a plain name made of the app's name and the device (for
+  example clavis-mac, iter-windows, the-offline-project-fire-tablet), kept for as long as GitHub keeps it by default. Screenshots,
+  photographs and logs may sit beside it, never in its place.
+- Each build's summary gives the direct download link and the link to the Releases page.
+- Each repository's Releases page holds the newest build for each device, named "<App> <version or build> for <device> (<date>)", as a
+  full release (not a pre-release), marked the latest, with its install steps in its notes. The repository's front page opens with a
+  download link for each device.
+- A device the app cannot reach yet is named on the front page, with the reason (for example, a VPN on an iPhone needs Apple's paid
+  developer membership).
+- Before saying that an app or a new build is ready, open its newest build page and its Releases page on GitHub and check that each
+  device's file is there and downloads. A new app's first release is not finished until this is true.
+
+The owner's words (29 December 2026): "I want my apps ready for download and install in the same way that all of my other apps are
+downloadable. This must be added into my rules and ways of working because why has it been days and I still can't get access to my
+apps????? This is unacceptable. Fix this at the root so that this never happens again with any future apps." And: "Othello is another
+app that is really hard to find to download and install. Please add the fix to it as well."
