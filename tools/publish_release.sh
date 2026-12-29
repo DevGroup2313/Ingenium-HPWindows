@@ -80,6 +80,22 @@ while [ $# -gt 0 ]; do
 done
 
 ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true; printf '%s' "$THIS_RUN") | sed '/^$/d' | sort -u)"
+# 29 December 2026: each Mac zip's size is read from the release itself (in GitHub's units, as its list of files shows them), with
+# the room a Mac needs to unpack it: the zip, plus the app it unpacks, rounded up to the next half GB. Measured on 29 December
+# 2026 from the zips' own lists of files: an app-only zip unpacks to 1.6 to 1.8 times its size (2.6 to 2.8 times in all with
+# the zip) and a copy with models to about 1.23 times (2.23 in all), so the room is 2.9 or 2.4 times the zip. The notes had said "about 30 MB" for the app alone when it was about 450 MB, and named no room
+# at all. A Mac without room fails the download in every browser, and Archive Utility then says "Error 640", which is macOS's code
+# for "There isn't enough space" (NSFileWriteOutOfSpaceError); the owner met both on 29 December 2026.
+SIZES="$(gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)\t\(.size)"' 2>/dev/null || true)"
+size_note() {
+  local b; b="$(printf '%s\n' "$SIZES" | awk -F '\t' -v n="$1" '$1 == n { print $2; exit }')"
+  [ -n "$b" ] || return 0
+  awk -v b="$b" -v k="$1" 'BEGIN {
+    if (b < 1000 * 1048576) d = sprintf("%d MB", int(b / 1048576 + 0.5)); else { d = sprintf("%.1f", b / 1073741824); sub(/\.0$/, "", d); d = d " GB" }
+    f = (k ~ /-with-models\.zip$/) ? 2.4 : 2.9; r = b * f / 500000000; n = int(r); if (n < r) n++; if (n < 2) n = 2
+    g = sprintf("%.1f", n * 0.5); sub(/\.0$/, "", g)
+    printf ": about %s to download; unpacking it needs about %s GB of free space", d, g }'
+}
 {
   echo "$APP for $PLATFORM, built from \`${GITHUB_SHA:0:7}\` on branch \`${GITHUB_REF_NAME}\`."
   echo
@@ -92,10 +108,10 @@ ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null 
   while IFS= read -r n; do
     [ -n "$n" ] || continue
     case "$n" in
-      *-Mac-Intel.zip) echo "| **$n** | **Start here** for Intel Macs (macOS 13.3 or newer): the app alone, about 30 MB. The first time it opens, it downloads its two models (about 2 GB, once); a broken download carries on where it stopped. | Unzip it and drag the app to Applications. The first time, right-click it and choose Open (on macOS 15, open System Settings, Privacy and Security, and choose Open Anyway). MACOS_IF_BLOCKED.txt has the details. |" ;;
-      *-Mac-Intel-with-models.zip) echo "| $n | The same Intel Mac app with its two models inside (about 2 GB), for a Mac without internet | As above. |" ;;
-      *-Mac-Apple-Silicon.zip) echo "| **$n** | **Start here** for Macs with Apple silicon (M1 and later, such as a Mac mini; macOS 13.3 or newer): the app alone, about 30 MB; its engine uses the graphics chip. The first time it opens, it downloads its two models (about 2 GB, once). | As for the Intel Mac. |" ;;
-      *-Mac-Apple-Silicon-with-models.zip) echo "| $n | The same Apple silicon app with its two models inside (about 2 GB), for a Mac without internet | As above. |" ;;
+      *-Mac-Intel.zip) echo "| **$n** | **Start here** for Intel Macs (macOS 13.3 or newer): the app alone$(size_note "$n"). The first time it opens, it downloads its two models (about 2 GB, once); a broken download carries on where it stopped. | Unzip it in Downloads (not in Applications) and drag the app to Applications. The first time, right-click it and choose Open (on macOS 15, open System Settings, Privacy and Security, and choose Open Anyway). MACOS_IF_BLOCKED.txt has the details. |" ;;
+      *-Mac-Intel-with-models.zip) echo "| $n | The same Intel Mac app with its two models inside, for a Mac without internet$(size_note "$n"). | As above. |" ;;
+      *-Mac-Apple-Silicon.zip) echo "| **$n** | **Start here** for Macs with Apple silicon (M1 and later, such as a Mac mini; macOS 13.3 or newer): the app alone$(size_note "$n"); its engine uses the graphics chip. The first time it opens, it downloads its two models (about 2 GB, once). | As for the Intel Mac. |" ;;
+      *-Mac-Apple-Silicon-with-models.zip) echo "| $n | The same Apple silicon app with its two models inside, for a Mac without internet$(size_note "$n"). | As above. |" ;;
       *-Setup.exe) echo "| **$n** | **Start here** for Windows 10 and 11: the installer${SETUP_MB:+, about $SETUP_MB MB}. It needs nothing on the PC (no Python, no administrator password). The first time the app opens, it downloads its two models (about 2 GB, once). | Double-click it. If SmartScreen warns, choose More info, then Run anyway. It installs at once and puts ${APP} on the Desktop and in the Start menu; Settings, Apps can remove it. Run a newer one to update. |" ;;
       *-Windows-with-models.zip) echo "| $n | The same installer with Velox, its fast model, beside it (about 1 GB), for a PC without internet. Scriba's model is the .gguf file on this page. | Unzip it and double-click ${APP}-Setup.exe inside. |" ;;
       *.gguf) echo "| $n | A model of Ingenium's lineup as a file of its own (Scriba's, Qwen3.5 2B), for a computer without internet: the copy with the models carries Velox alone | Keep its name as it is. In Ingenium, open **Models**; under **Add a model**, click the box and choose this file. Ingenium uses the file where it is, so keep it there. With internet, Scriba can also be installed from Models without this file. |" ;;
@@ -105,6 +121,10 @@ ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null 
     esac
   done <<< "$ALL"
   echo
+  case "$PLATFORM" in
+    Mac*) echo "**If the download or the unzipping fails:** Archive Utility's \"Error 640\" is macOS's code for \"There isn't enough space\", and a download that stops partway in every browser can have the same cause. See what is free in System Settings, General, Storage. Delete the half-finished download, empty the Bin, free some space and try again. Unzip in Downloads, then put the zip in the Bin once the app is in Applications."; echo ;;
+    Windows*) echo "**If the download fails:** a download that stops partway in every browser can mean the PC is short of free space. See what is free in Settings, System, Storage. Delete the half-finished download, empty the Recycle Bin, free some space and try again."; echo ;;
+  esac
   echo "The app runs its models on this computer with no connection. Each build was tested before it was published: the app's own engine answered a question with the built-in model."
 } > "$NOTES_FILE"
 # 7.40: GitHub's network can drop for a moment (7.39's Intel job: "Could not resolve host: github.com", then an i/o timeout on this
