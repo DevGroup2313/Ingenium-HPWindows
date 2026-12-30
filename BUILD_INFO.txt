@@ -1,11 +1,11 @@
 Ingenium
-Version: 9.09 (30 December 2026)
+Version: 9.10 (30 December 2026)
 Edition: master
 Copyright (c) 2026 Yannie D. Forest. All rights reserved. See LICENCE.txt.
 The page below, with the files it names beside it (carried-*.txt), is the app itself. The Windows apps built from this repository carry it whole again (tools/carried.py puts each file back in its place, checked by its length and fingerprint), with their build number stamped in (tools/stamp_build.py), so each build's summary on GitHub lists the fingerprint of the copy inside it too.
 
 Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's release (LICENCE.txt):
-  a82d3ac6ecfd5af645c93474662f6baa94ddea9908b99a3063b2d6830c08aa7d  ingenium.html (81531272 bytes)
+  7d2b8e290d7b676c9ff111c5ed643fdbec40b175f60696355e833cb85f0ee1be  ingenium.html (81747195 bytes)
   9c9299b74f7658ab1df060660f49fd85ad39382fd8f37025ec8ee553bcfb0983  carried-ing-builtin-forge.txt (23758272 bytes)
   20c030eb7c3dc78a12ef371a888c9393afb09f05f72a6c699e007acfb4399740  carried-ing-builtin-inkwell.txt (2141932 bytes)
   3dc4d81799b68f9734a0e437c39aced29af93c74fb07e8eb017c39c5b6bec482  carried-ing-builtin-cd.txt (42005200 bytes)
@@ -19,5 +19,5 @@ Fingerprints (SHA-256). A copy whose fingerprint differs is not the owner's rele
   f7858e4c64bfadfafde599ac043672d699c0a998fcceecf4a102dcda4dbdacc1  carried-ing-demo-forge.txt (142664 bytes)
   647b08ddbe8d0bb3b281dd91af71c44ecb7106101c30b5492dce0af6e509de3d  carried-ing-scene-qsc-flowers.txt (1406779 bytes)
   10625d8903e439ca89fef04818877d4e6aa46b82853c2f65b87e17c369341061  carried-ing-scene-citadelle.txt (1322381 bytes)
-  18fdc7fa86a384ff814993b06aa7bf47c6df0174b7bd12c4ab73cda431ba6055  carried-ing-scene-instruments.txt (10743772 bytes)
-  81ab0a77517ed42f7ae7e9440070f12ce673110374897b3c9565e9581f323fde  ingenium.html made whole again (398256594 bytes): the page inside the apps, before their build number is stamped in
+  c239fce3ff3f6d04105b85ddeb840df58eb5241e8c6724c0bd24b8bddd9ceabf  carried-ing-scene-instruments.txt (10586662 bytes)
+  0374bd49408907c4cae782602f5d13f0616b581a4aff392c0572c97a9192ae61  ingenium.html made whole again (398315407 bytes): the page inside the apps, before their build number is stamped in
