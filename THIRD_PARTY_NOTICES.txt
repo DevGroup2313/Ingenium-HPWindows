@@ -1000,3 +1000,27 @@ bodies or passages.)
       app's own code.
 
 (Number 26 was added in 9.10, 30 December 2026.)
+
+27. Lector's head (inside ingenium.html): Ephesus, the Library of Celsus at
+    the foot of Curetes Street, with the Temple of Hadrian and the Octagon,
+    by Day and by Night, made for this app with Blender's path tracer
+    (Blender was used as a tool only; nothing of it is carried). It was
+    made from:
+    The surfaces, the statues and the skies: from Poly Haven
+      (https://polyhaven.com), given to the public domain under the
+      Creative Commons CC0 1.0 dedication, which asks for no credit; it is
+      given all the same. White Sandstone Blocks 02, Marble 01, Aerial
+      Grass Rock and Dry Ground Rocks by Rob Tuytel; Clay Roof Tiles by
+      Amal Kumar; Gothic Statue by Benny Weimer (the form of the statues);
+      the sky by Day, Kloofendal 48d Partly Cloudy (Pure Sky), by Greg Zaal
+      and Jarod Guest; the sky by Night, Solitude Night, by Andreas
+      Mischok, its own moon and its glare taken out. All were changed
+      (cut, toned, laid on the model, made smaller).
+    The full moon by Night: NASA's Scientific Visualization Studio, CGI
+      Moon Kit, https://svs.gsfc.nasa.gov/4720, from the Lunar
+      Reconnaissance Orbiter (public domain). NASA does not endorse this
+      work.
+    The pines, the cypresses and the people are made by this app's own
+      code.
+
+(Number 27 was added in 9.11, 30 December 2026.)
