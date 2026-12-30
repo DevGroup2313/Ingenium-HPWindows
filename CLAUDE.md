@@ -64,3 +64,28 @@ The owner's words (29 December 2026): "I want my apps ready for download and ins
 downloadable. This must be added into my rules and ways of working because why has it been days and I still can't get access to my
 apps????? This is unacceptable. Fix this at the root so that this never happens again with any future apps." And: "Othello is another
 app that is really hard to find to download and install. Please add the fix to it as well."
+
+## Every edition follows every build (a standing rule, 30 December 2026)
+
+Every build of an app is made into every edition of that app, from the same sources and in the same session, so that no edition
+ever falls behind. This covers the master edition (the owner's own), the full edition, every gift edition, the demo edition, the
+public sample, the committee demo, each edition's packages for every device it is made for, and the copies of the app that the
+owner's other apps carry (The Offline Project's demonstrations, Ingenium's app library), which are refreshed as their own step.
+
+- Each app's main repository keeps EDITIONS.md: every edition the app has, where it lives (repository, branch, file and devices),
+  the build it is at, how it is made from a build, and how it is checked. A release brings every row of EDITIONS.md to the new
+  build in the same session, and writes each row's new build into EDITIONS.md.
+- A build is not complete until every edition in EDITIONS.md is at that build, checked, pushed and, where it is downloaded,
+  checked to download. The report to the owner names each edition with its build.
+- If an edition cannot be made in the session (for example a committee demo sealed with an access code that no repository holds),
+  the report says so at once and asks the owner for what is needed. That edition's row says what it waits for, and the build is
+  not called complete while it waits.
+- Every summary to the owner ends with a private handoff prompt that lists every edition's build and anything left behind. It is
+  sent to her and never committed.
+
+The owner's words (30 December 2026): "I want the demo versions updated with every every build, the same for the gift versions and
+other versions of the app. You have only been updating the Master edition, I need them all brought up current with the latest
+updates." And: "I also want you to be mindful and thorough and actually update and make changes to all of the apps different
+editions, their committee demos and the public sample demos as well as the Gift ediitons, the Full editions and the complete master
+edition ... I want that to be fixed as soon as possible and for this issue to be resolved at the root so that it can't ever happen
+again."
