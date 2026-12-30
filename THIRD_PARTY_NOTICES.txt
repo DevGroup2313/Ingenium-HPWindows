@@ -953,3 +953,50 @@ bodies or passages.)
       words.
 
 (Number 24 was added in 8.67, 22 December 2026.)
+
+25. Concordia's head (inside ingenium.html): the Roman Forum with the Temple
+    of Concord, by Day and by Night, made for this app with Blender's path
+    tracer (Blender was used as a tool only; nothing of it is carried).
+    It was made from:
+    The surfaces, the trees and the skies: from Poly Haven
+      (https://polyhaven.com), given to the public domain under the
+      Creative Commons CC0 1.0 dedication, which asks for no credit; it is
+      given all the same. Marble 01, White Sandstone Blocks 02, Large
+      Sandstone Blocks, Large Red Bricks, Aerial Grass Rock and Dry Ground
+      Rocks by Rob Tuytel; Clay Roof Tiles by Amal Kumar; Island Tree 01
+      and 02 by Rob Tuytel and Rico Cilliers; Searsia Burchellii by James
+      Ray Cock and Jenelle van Heerden; Gothic Statue by Benny Weimer (the
+      form of the statues on the temples); the sky by Day, Kloofendal 48d
+      Partly Cloudy (Pure Sky), by Greg Zaal and Jarod Guest; the sky by
+      Night, Solitude Night, by Andreas Mischok, its own moon and its
+      glare taken out. All were changed (cut, toned, laid on the model,
+      made smaller).
+    The full moon by Night: NASA's Scientific Visualization Studio, CGI
+      Moon Kit, https://svs.gsfc.nasa.gov/4720, from the Lunar
+      Reconnaissance Orbiter (public domain). NASA does not endorse this
+      work.
+
+(Number 25 was added in 9.10, 30 December 2026; the Forum came in 9.08.)
+
+26. Mentes's head (inside ingenium.html): Alexandria, the Library on its
+    quay and the Pharos across the harbour, by Day and by Night, made for
+    this app with Blender's path tracer (Blender was used as a tool only;
+    nothing of it is carried). It was made from:
+    The surfaces, the statues and the skies: from Poly Haven
+      (https://polyhaven.com), given to the public domain under the
+      Creative Commons CC0 1.0 dedication, which asks for no credit; it is
+      given all the same. White Sandstone Blocks 02, Large Sandstone
+      Blocks and Marble 01 by Rob Tuytel; Clay Plaster and Clay Roof Tiles
+      by Amal Kumar; Gothic Statue by Benny Weimer (the form of the
+      statues); the sky by Day, Kloofendal 48d Partly Cloudy (Pure Sky),
+      by Greg Zaal and Jarod Guest; the sky by Night, Solitude Night, by
+      Andreas Mischok, its own moon and its glare taken out. All were
+      changed (cut, toned, laid on the model, made smaller).
+    The full moon by Night: NASA's Scientific Visualization Studio, CGI
+      Moon Kit, https://svs.gsfc.nasa.gov/4720, from the Lunar
+      Reconnaissance Orbiter (public domain). NASA does not endorse this
+      work.
+    The palms, the cypresses, the ships and the people are made by this
+      app's own code.
+
+(Number 26 was added in 9.10, 30 December 2026.)
