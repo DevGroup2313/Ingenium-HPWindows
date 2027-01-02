@@ -89,3 +89,36 @@ updates." And: "I also want you to be mindful and thorough and actually update a
 editions, their committee demos and the public sample demos as well as the Gift ediitons, the Full editions and the complete master
 edition ... I want that to be fixed as soon as possible and for this issue to be resolved at the root so that it can't ever happen
 again."
+
+## Carried apps are always at their newest build (a standing rule, 1 January 2027)
+
+An app that carries other apps inside it (Ingenium's app library and the demonstrations it carries; The Forge's apps) carries each
+of them at that app's newest released build, in every edition that carries apps, and on every device the carrying app is built for:
+the Mac (Apple silicon and Intel), Windows, iPhone and iPad, Fire and Android. Not only the master edition, and not only the Mac and
+Windows.
+
+- Each release of a carrying app begins by reading the newest released build of every app it carries (that app's Releases page and
+  the branch its release was built from), and brings in each newer one before its page is built. Each copy is checked by its size
+  and its SHA-256 fingerprint as it goes in. A copy that must be lean (a page cannot hold a full copy of an app that holds a full copy
+  of it back) is made lean by the recipe EDITIONS.md names for it, and that recipe is checked against the copy it replaces.
+- Every edition that carries apps, and every device build of it, is made from the same page in the same session, so that no
+  edition and no device is left with an older copy.
+- When the copies together are larger than GitHub keeps in one file (100 MiB), the repository keeps them beside the page in
+  parts (Ingenium's carried files, The Forge's the_forge_parts), each with its length and fingerprint, and every device's build
+  makes from them what its app needs, each part checked, so that no device is left without them.
+- EDITIONS.md keeps a row for each carried app: the build carried, where it came from, and how it was checked. The release writes
+  each row's new build there. A copy that is behind is named there as behind, with the reason, and the release is not called
+  complete while it is.
+- If a carried app's newest build cannot be read in the session (its repository out of reach, its release not yet published), the
+  report to the owner says so at once, names the build still carried, and asks for what is needed.
+- Two apps that carry each other (Ingenium carries The Forge; The Forge carries Ingenium) cannot both hold the other's newest build
+  at once, since each new build of one is made after the other's. Each release carries the other's newest build released before it,
+  and the report names which copy is now one build behind and when it moves.
+- This works with the rule "Each app stands on its own": bringing in newer copies is a step of every release, separate from the
+  build itself, and made from the other app's published build; the carrying app still opens and works in full without them.
+
+The owner's words (1 January 2027): "I want Ingenium's copy inside of the Forge and all of the other apps' copies to be updated to
+their latest versions inside of the Forge. I want all of the apps to also be updated to their latest versions inside of Ingenium as
+well, that should be made the standard practice. Please make that a rule for both apps so that they are always properly updated and
+always carry the latest apps for all of their editions, not just main editions and also for all of my devices, not just the mac and
+windows."
